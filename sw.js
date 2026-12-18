@@ -1,4 +1,4 @@
-const CACHE = 'quran-shell-v2';
+const CACHE = 'quran-shell-v3';
 const SHELL = [
   './', './index.html', './fonts.css', './manifest.json',
   './fonts/IBMPlexSansArabic-400-ar.woff2', './fonts/IBMPlexSansArabic-400-la.woff2',
