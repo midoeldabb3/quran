@@ -1,7 +1,7 @@
 {
-  "version": "1.4.0",
+  "version": "1.5.0",
   "released": "2026-12-19",
-  "changelog": "تكرار السورة (×٢ ×٣ ×٥ أو مستمر)، ووضع ليلي يتبع إعداد الموبايل مع زرار للتبديل.",
+  "changelog": "تكرار السورة (×٢ ×٣ ×٥ أو مستمر)، مؤقت نوم، مفضلة، ووضع ليلي يتبع إعداد الموبايل.",
   "apk_url": "https://github.com/midoeldabb3/quran/releases/latest/download/quran.apk",
   "web_url": "https://midoeldabb3.github.io/quran/"
 }
