@@ -94,34 +94,45 @@ input{font:inherit}
 .resume .x{background:none;border:0;color:#a2987f;padding:4px;line-height:0}
 
 /* list */
-.section-head{display:flex;align-items:baseline;justify-content:space-between;margin:18px 0 6px}
-.section-head h2{margin:0;font-size:13px;font-weight:600;color:var(--muted);letter-spacing:.3px}
-.section-head span{font-size:11.5px;color:#9aa8a1}
+.tabs{display:flex;gap:6px;background:#efece2;border-radius:12px;padding:4px;margin-top:14px}
+.tab{flex:1;border:0;background:none;border-radius:9px;padding:8px 10px;font-size:13px;font-weight:600;
+  color:#5d6b64;display:flex;align-items:center;justify-content:center;gap:6px;transition:background .15s ease,color .15s ease}
+.tab[aria-selected="true"]{background:var(--card);color:var(--green);box-shadow:0 1px 3px rgba(22,36,30,.08)}
+.tab .badge{background:var(--green);color:#f4efe0;font-size:10px;border-radius:999px;padding:1px 6px;font-weight:600}
+.tab[aria-selected="true"] .badge{background:var(--soft);color:var(--green)}
+.listmeta{display:flex;align-items:baseline;justify-content:space-between;gap:10px;margin:14px 2px 4px;
+  font-size:11.5px;color:#9aa8a1}
+.listmeta #storage{color:var(--green);font-weight:500;text-align:left}
 .list{list-style:none;margin:0;padding:0}
-.row{width:100%;display:flex;align-items:center;gap:13px;padding:11px 6px;background:none;border:0;
-  border-bottom:1px solid var(--line);text-align:right;border-radius:10px;transition:background .15s ease}
-.row:active{background:var(--soft)}
+.row{display:flex;align-items:center;border-bottom:1px solid var(--line);border-radius:10px;transition:background .15s ease}
 .row.playing{background:var(--soft)}
+.row-main{flex:1;min-width:0;display:flex;align-items:center;gap:13px;padding:11px 6px;background:none;border:0;text-align:right}
 .row .num{position:relative;width:36px;height:36px;flex:0 0 36px;display:grid;place-items:center}
-.row .num::before{content:"";position:absolute;inset:4px;border:1px solid rgba(178,142,66,.55);
-  border-radius:8px;transform:rotate(45deg)}
+.row .num::before{content:"";position:absolute;inset:4px;border:1px solid rgba(178,142,66,.55);border-radius:8px;transform:rotate(45deg)}
 .row .num b{position:relative;font-size:12px;font-weight:600;color:var(--gold);font-variant-numeric:tabular-nums}
 .row.playing .num::before{border-color:var(--green)}
 .row.playing .num b{color:var(--green)}
 .row .main{flex:1;min-width:0}
-.row .name{font-family:'Noto Naskh Arabic',serif;font-size:19px;line-height:1.6;font-weight:500;color:var(--ink)}
+.row .name{font-family:'Noto Naskh Arabic',serif;font-size:19px;line-height:1.6;font-weight:500;color:var(--ink);display:block}
 .row.playing .name{color:var(--green);font-weight:700}
-.row .meta{font-size:11.5px;color:var(--muted);margin-top:1px}
-.row .act{flex:0 0 28px;display:grid;place-items:center;color:#b9c4bf}
-.row.playing .act{color:var(--green)}
+.row .meta{font-size:11.5px;color:var(--muted);margin-top:1px;display:block}
 .row.na{opacity:.42}
 .row.na .meta{color:#a2987f}
+.row .eqwrap{flex:0 0 22px;display:grid;place-items:center;color:var(--green)}
 .eq{display:flex;align-items:flex-end;gap:2px;height:15px}
 .eq i{width:3px;border-radius:2px;background:var(--green);height:5px}
 .eq.on i{animation:eq .9s ease-in-out infinite}
 .eq.on i:nth-child(2){animation-delay:.18s}
 .eq.on i:nth-child(3){animation-delay:.36s}
 @keyframes eq{0%,100%{height:4px}50%{height:14px}}
+.row-dl{flex:0 0 40px;width:40px;height:40px;display:grid;place-items:center;background:none;border:0;
+  border-radius:10px;color:#b9c4bf;margin-inline-end:2px;position:relative}
+.row-dl.on{color:var(--green)}
+.row-dl:active{background:#eef2ee}
+.row-dl .spin{width:16px;height:16px;border:2px solid #d8e2da;border-top-color:var(--green);border-radius:50%;animation:sp .7s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.row-dl .pc{position:absolute;inset:auto 0 -2px 0;text-align:center;font-size:8.5px;color:var(--green)}
+.row .sub2{font-size:11px;color:var(--green);opacity:.85}
 .empty{padding:36px 8px;text-align:center;color:var(--muted);font-size:13.5px}
 
 /* player */
@@ -243,9 +254,13 @@ input{font:inherit}
     </div>
   </section>
 
-  <div class="section-head">
-    <h2>السور</h2>
+  <div class="tabs" role="tablist" aria-label="الأقسام">
+    <button class="tab" id="tabAll" role="tab" aria-selected="true" data-tab="all">السور</button>
+    <button class="tab" id="tabDl" role="tab" aria-selected="false" data-tab="dl">التنزيلات<span class="badge" id="dlBadge" hidden></span></button>
+  </div>
+  <div class="listmeta">
     <span id="count"></span>
+    <span id="storage" hidden></span>
   </div>
   <ul class="list" id="list"></ul>
   <p class="empty" id="empty" hidden>مفيش سورة بالاسم ده.</p>
@@ -305,7 +320,7 @@ input{font:inherit}
 
 <div class="toast" id="toast"><div></div></div>
 
-<script>window.SUR=[["الفاتحة",7,"مكية"],["البقرة",286,"مدنية"],["آل عمران",200,"مدنية"],["النساء",176,"مدنية"],["المائدة",120,"مدنية"],["الأنعام",165,"مكية"],["الأعراف",206,"مكية"],["الأنفال",75,"مدنية"],["التوبة",129,"مدنية"],["يونس",109,"مكية"],["هود",123,"مكية"],["يوسف",111,"مكية"],["الرعد",43,"مدنية"],["إبراهيم",52,"مكية"],["الحجر",99,"مكية"],["النحل",128,"مكية"],["الإسراء",111,"مكية"],["الكهف",110,"مكية"],["مريم",98,"مكية"],["طه",135,"مكية"],["الأنبياء",112,"مكية"],["الحج",78,"مدنية"],["المؤمنون",118,"مكية"],["النور",64,"مدنية"],["الفرقان",77,"مكية"],["الشعراء",227,"مكية"],["النمل",93,"مكية"],["القصص",88,"مكية"],["العنكبوت",69,"مكية"],["الروم",60,"مكية"],["لقمان",34,"مكية"],["السجدة",30,"مكية"],["الأحزاب",73,"مدنية"],["سبأ",54,"مكية"],["فاطر",45,"مكية"],["يس",83,"مكية"],["الصافات",182,"مكية"],["ص",88,"مكية"],["الزمر",75,"مكية"],["غافر",85,"مكية"],["فصلت",54,"مكية"],["الشورى",53,"مكية"],["الزخرف",89,"مكية"],["الدّخان",59,"مكية"],["الجاثية",37,"مكية"],["الأحقاف",35,"مكية"],["محمد",38,"مدنية"],["الفتح",29,"مدنية"],["الحجرات",18,"مدنية"],["ق",45,"مكية"],["الذاريات",60,"مكية"],["الطور",49,"مكية"],["النجم",62,"مكية"],["القمر",55,"مكية"],["الرحمن",78,"مدنية"],["الواقعة",96,"مكية"],["الحديد",29,"مدنية"],["المجادلة",22,"مدنية"],["الحشر",24,"مدنية"],["الممتحنة",13,"مدنية"],["الصف",14,"مدنية"],["الجمعة",11,"مدنية"],["المنافقون",11,"مدنية"],["التغابن",18,"مدنية"],["الطلاق",12,"مدنية"],["التحريم",12,"مدنية"],["الملك",30,"مكية"],["القلم",52,"مكية"],["الحاقة",52,"مكية"],["المعارج",44,"مكية"],["نوح",28,"مكية"],["الجن",28,"مكية"],["المزمل",20,"مكية"],["المدثر",56,"مكية"],["القيامة",40,"مكية"],["الإنسان",31,"مدنية"],["المرسلات",50,"مكية"],["النبأ",40,"مكية"],["النازعات",46,"مكية"],["عبس",42,"مكية"],["التكوير",29,"مكية"],["الإنفطار",19,"مكية"],["المطففين",36,"مكية"],["الإنشقاق",25,"مكية"],["البروج",22,"مكية"],["الطارق",17,"مكية"],["الأعلى",19,"مكية"],["الغاشية",26,"مكية"],["الفجر",30,"مكية"],["البلد",20,"مكية"],["الشمس",15,"مكية"],["الليل",21,"مكية"],["الضحى",11,"مكية"],["الشرح",8,"مكية"],["التين",8,"مكية"],["العلق",19,"مكية"],["القدر",5,"مكية"],["البينة",8,"مدنية"],["الزلزلة",8,"مدنية"],["العاديات",11,"مكية"],["القارعة",11,"مكية"],["التكاثر",8,"مكية"],["العصر",3,"مكية"],["الهمزة",9,"مكية"],["الفيل",5,"مكية"],["قريش",4,"مكية"],["الماعون",7,"مكية"],["الكوثر",3,"مكية"],["الكافرون",6,"مكية"],["النصر",3,"مدنية"],["المسد",5,"مكية"],["الإخلاص",4,"مكية"],["الفلق",5,"مكية"],["الناس",6,"مكية"]];window.MOS=[[1,1,"إبراهيم الأخضر","مرتل","https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/","all"],[10,1,"أكرم العلاقمي","مرتل","https://cdn.mp3quran.net/audio/akram-alaqmi/r1/","all"],[100,1,"ماجد العنزي","مرتل","https://cdn.mp3quran.net/audio/majed-anazi/r1/","1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[133,1,"ماهر المعيقلي","مجود","https://cdn.mp3quran.net/audio/maher-muaiqly/r3/","all"],[103,1,"ماهر المعيقلي","معلم","https://cdn.mp3quran.net/audio/maher-muaiqly/r2/","1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[102,1,"ماهر المعيقلي","مرتل","https://cdn.mp3quran.net/audio/maher-muaiqly/r1/","all"],[104,18,"محمد الأيراوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-iraoui/r1/","1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[105,1,"محمد البراك","مرتل","https://cdn.mp3quran.net/audio/muhammad-barrak/r1/","1,12,14,36,37,44,45,50,51,52,53,54,55,56,57,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[10912,1,"محمد الطبلاوي","مجود","https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/","all"],[106,1,"محمد الطبلاوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/","all"],[107,1,"محمد اللحيدان","مرتل","https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/","all"],[108,1,"محمد المحيسني","مرتل","https://cdn.mp3quran.net/audio/muhammad-muhaisni/r1/","all"],[320,1,"محمد أيوب","مميز","https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/","all"],[109,1,"محمد أيوب","مرتل","https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/","all"],[11,1,"الحسيني العزازي","معلم","https://cdn.mp3quran.net/audio/husayni-azazi/r1/","58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[110,1,"محمد صالح عالم شاه","مرتل","https://cdn.mp3quran.net/audio/muhammad-shah/r1/","all"],[111,1,"محمد جبريل","مرتل","https://cdn.mp3quran.net/audio/muhammad-jibreel/r1/","all"],[10924,1,"محمد صديق المنشاوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/","all"],[114,1,"محمد صديق المنشاوي","معلم","https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/","all"],[113,1,"محمد صديق المنشاوي","مجود","https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/","all"],[112,1,"محمد صديق المنشاوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/","all"],[210,10,"محمد عبدالكريم","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r2/","all"],[115,1,"محمد عبدالكريم","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r1/","all"],[117,12,"محمد عبدالحكيم سعيد العبدالله","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdullah/r2/","all"],[116,11,"محمد عبدالحكيم سعيد العبدالله","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdullah/r1/","all"],[332,1,"محمود خليل الحصري","معلم","https://cdn.mp3quran.net/audio/mahmoud-husary/r6/","all"],[270,5,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r5/","all"],[269,13,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r4/","all"],[120,2,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r3/","all"],[119,1,"محمود خليل الحصري","مجود","https://cdn.mp3quran.net/audio/mahmoud-husary/r2/","all"],[118,1,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r1/","all"],[12,1,"إدريس أبكر","مرتل","https://cdn.mp3quran.net/audio/idrees-abkar/r1/","all"],[122,1,"محمود علي البنا","مجود","https://cdn.mp3quran.net/audio/mahmoud-banna/r2/","all"],[121,1,"محمود علي البنا","مرتل","https://cdn.mp3quran.net/audio/mahmoud-banna/r1/","all"],[124,12,"مشاري العفاسي","مرتل","https://cdn.mp3quran.net/audio/mishary-alafasy/r2/","12,14,25,87,97,99"],[123,1,"مشاري العفاسي","مرتل","https://cdn.mp3quran.net/audio/mishary-alafasy/r1/","all"],[288,1,"مصطفى إسماعيل","مجود","https://cdn.mp3quran.net/audio/mustafa-ismail/r2/","all"],[125,1,"مصطفى إسماعيل","مرتل","https://cdn.mp3quran.net/audio/mustafa-ismail/r1/","all"],[126,1,"مصطفى اللاهوني","مرتل","https://cdn.mp3quran.net/audio/mustafa-lahouni/r1/","all"],[127,1,"مصطفى رعد العزاوي","مرتل","https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/","all"],[128,1,"معمر الأندونيسي","مرتل","https://cdn.mp3quran.net/audio/muammar-za/r1/","36,93,94,97,101,109,110,111"],[196,16,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r5/","all"],[195,15,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r4/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77"],[182,1,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r3/","all"],[180,12,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r2/","all"],[129,13,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r1/","all"],[13,1,"الزين محمد أحمد","مرتل","https://cdn.mp3quran.net/audio/zain-ahmad/r1/","all"],[134,2,"محمد سايد","مرتل","https://cdn.mp3quran.net/audio/muhammad-saayed/r1/","all"],[135,1,"عبدالرحمن السويّد","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-suwayid/r1/","1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[136,1,"عبدالإله بن عون","مرتل","https://cdn.mp3quran.net/audio/abdulelah-aoun/r1/","all"],[137,1,"أحمد طالب بن حميد","مرتل","https://cdn.mp3quran.net/audio/ahmad-humaid/r1/","1,2,3,4,5,6,7,8,10,11,12,13,15,18,19,20,21,22,25,26,27,28,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[138,13,"نورين محمد صديق","مرتل","https://cdn.mp3quran.net/audio/noreen-siddiq/r1/","all"],[139,1,"ماجد الزامل","مرتل","https://cdn.mp3quran.net/audio/majed-zamil/r1/","all"],[14,2,"القارئ ياسين","مرتل","https://cdn.mp3quran.net/audio/yassen-jazairi/r1/","all"],[149,1,"ماهر شخاشيرو","مرتل","https://cdn.mp3quran.net/audio/maher-shakhashiro/r1/","all"],[15,1,"العشري عمران","مرتل","https://cdn.mp3quran.net/audio/ashri-omran/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[150,1,"محمد المنشد","مرتل","https://cdn.mp3quran.net/audio/muhammad-monshed/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[151,12,"محمود الشيمي","مرتل","https://cdn.mp3quran.net/audio/mahmoud-sheimy/r1/","all"],[152,1,"ياسر سلامة","مرتل","https://cdn.mp3quran.net/audio/yasser-salama/r1/","all"],[153,1,"أخيل عبدالحي روا","مرتل","https://cdn.mp3quran.net/audio/akhil-rawa/r1/","50,51,52,56"],[154,1,"أستاذ زامري","مرتل","https://cdn.mp3quran.net/audio/zamri-abdullah/r1/","32,44,55,56,61,67,76"],[159,1,"خالد المهنا","مرتل","https://cdn.mp3quran.net/audio/khalid-mohanna/r1/","all"],[16,2,"العيون الكوشي","مرتل","https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/","all"],[160,1,"عادل الكلباني","مرتل","https://cdn.mp3quran.net/audio/adel-kalbani/r1/","all"],[161,1,"موسى بلال","مرتل","https://cdn.mp3quran.net/audio/musa-bilal/r1/","all"],[162,1,"حسين آل الشيخ","مرتل","https://cdn.mp3quran.net/audio/hussain-sheikh/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[163,1,"حاتم فريد الواعر","مرتل","https://cdn.mp3quran.net/audio/hatem-waer/r1/","all"],[164,1,"إبراهيم الجرمي","مرتل","https://cdn.mp3quran.net/audio/ibrahim-jormy/r1/","all"],[165,1,"محمود الرفاعي","مرتل","https://cdn.mp3quran.net/audio/mahmoud-rifai/r1/","all"],[166,1,"ناصر العبيد","مرتل","https://cdn.mp3quran.net/audio/nasser-obaid/r1/","3,7,10,13,14,15,19,21,25,26,27,32,35,36,37,38,39,40,41,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[167,1,"واصل المذن","مرتل","https://cdn.mp3quran.net/audio/wasel-methen/r1/","8,9,36,38,42,45,50,59,60"],[17,1,"توفيق الصايغ","مرتل","https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/","all"],[232,1,"إبراهيم الدوسري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-dosari/r2/","all"],[178,2,"إبراهيم الدوسري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-dosari/r1/","all"],[18,1,"جمال شاكر عبدالله","مرتل","https://cdn.mp3quran.net/audio/jamal-abdullah/r1/","all"],[181,1,"جمعان العصيمي","مرتل","https://cdn.mp3quran.net/audio/jamaan-osaimi/r1/","all"],[183,1,"رضية عبدالرحمن","مرتل","https://cdn.mp3quran.net/audio/rodziah-abdulrahman/r1/","3,8,33,35"],[184,1,"رقية سولونق","مرتل","https://cdn.mp3quran.net/audio/rogayah-sulong/r1/","36"],[185,1,"سابينة مامات","مرتل","https://cdn.mp3quran.net/audio/sapinah-mamat/r1/","3,14,21,22"],[187,1,"سيدين عبدالرحمن","مرتل","https://cdn.mp3quran.net/audio/saidin-abdulrahman/r1/","17,23,56,75"],[188,1,"عبدالغني عبدالله","مرتل","https://cdn.mp3quran.net/audio/abdulghani-abdullah/r1/","1,2,5,6,9,67,87,91,92,94,95,97,114"],[189,1,"عبدالله فهمي","مرتل","https://cdn.mp3quran.net/audio/abdullah-fahmi/r1/","1,36,53,75"],[19,1,"حمد الدغريري","مرتل","https://cdn.mp3quran.net/audio/hamad-daghriri/r1/","1,2,12,13,19,21,23,27,29,31,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[190,1,"محمد الحافظ","مرتل","https://cdn.mp3quran.net/audio/muhammad-hafiz/r1/","1,19,31"],[191,1,"محمد حفص علي","مرتل","https://cdn.mp3quran.net/audio/muhammad-ali/r1/","1,9,11,13,67"],[192,1,"محمد خير النور","مرتل","https://cdn.mp3quran.net/audio/muhammad-anuar/r1/","1,12,19,31"],[193,1,"يوسف بن نوح أحمد","مرتل","https://cdn.mp3quran.net/audio/yousef-ahmad/r1/","all"],[194,1,"جمال الدين الزيلعي","مرتل","https://cdn.mp3quran.net/audio/jamaluddin-zailai/r1/","1,19,32,54,67,70,73,91"],[197,1,"معيض الحارثي","مرتل","https://cdn.mp3quran.net/audio/moeedh-harthi/r1/","all"],[198,1,"محمد رشاد الشريف","مرتل","https://cdn.mp3quran.net/audio/muhammad-shareef/r1/","all"],[2,1,"إبراهيم الجبرين","مرتل","https://cdn.mp3quran.net/audio/ibrahim-jibreen/r1/","1,2,3,4,6,7,8,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,30,31,32,33,34,35,36,37,38,39,40,41,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[20,1,"خالد الجليل","مرتل","https://cdn.mp3quran.net/audio/khalid-jalil/r1/","all"],[201,1,"أحمد الطرابلسي","مرتل","https://cdn.mp3quran.net/audio/ahmad-tarabulsi/r2/","all"],[199,5,"أحمد الطرابلسي","مرتل","https://cdn.mp3quran.net/audio/ahmad-tarabulsi/r1/","all"],[202,1,"عبدالله الكندري","مرتل","https://cdn.mp3quran.net/audio/abdullah-kandari/r1/","all"],[203,1,"أحمد عامر","مرتل","https://cdn.mp3quran.net/audio/ahmad-amer/r1/","all"],[204,1,"إبراهيم السعدان","مرتل","https://cdn.mp3quran.net/audio/ibrahim-saadan/r1/","1,4,5,6,7,8,9,11,12,15,16,19,20,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[205,1,"أحمد الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ahmad-hudhaifi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,34,35,36,38,39,41,42,43,44,45,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[206,1,"محمد عثمان خان","مرتل","https://cdn.mp3quran.net/audio/muhammad-khan/r1/","all"],[207,1,"يوسف الدغوش","مرتل","https://cdn.mp3quran.net/audio/youssef-edghouch/r1/","1,3,55,67,71,73,75,78,82,85,87,88,90,91,92,100,105,106,107,108,109,110,111,112,113,114"],[208,5,"الدوكالي محمد العالم","مرتل","https://cdn.mp3quran.net/audio/dokali-alim/r1/","all"],[209,1,"وشيار حيدر اربيلي","مرتل","https://cdn.mp3quran.net/audio/wishear-arbili/r1/","55,56"],[21,1,"خالد القحطاني","مرتل","https://cdn.mp3quran.net/audio/khalid-qahtani/r1/","all"],[211,13,"الفاتح محمد الزبير","مرتل","https://cdn.mp3quran.net/audio/fateh-zubair/r1/","all"],[10914,1,"عبدالله القرافي","مرتل","https://cdn.mp3quran.net/audio/abdullah-qarafi/r1/","all"],[10915,1,"عبدالبديع غيلان","مرتل","https://cdn.mp3quran.net/audio/abdulbadi-ghailan/r1/","all"],[340,1,"محمد برهجي","مرتل","https://cdn.mp3quran.net/audio/muhammad-burhaji/r1/","all"],[10904,1,"يوسف العيدروس","مميز","https://cdn.mp3quran.net/audio/yousef-aidarous/r1/","all"],[10905,1,"حسن الدغريري","مرتل","https://cdn.mp3quran.net/audio/hassan-daghriri/r1/","all"],[10906,1,"محمد الفقيه","مرتل","https://cdn.mp3quran.net/audio/muhammad-faqih/r1/","all"],[10908,1,"جنيد آدم عبدالله","مرتل","https://cdn.mp3quran.net/audio/junaid-abdullah/r1/","all"],[10909,1,"خالد الزيادي","مرتل","https://cdn.mp3quran.net/audio/khalid-ziyadi/r1/","all"],[10910,1,"الوليد الشمسان","مرتل","https://cdn.mp3quran.net/audio/waleed-shamsan/r1/","1,8,17,19,20,24,25,26,29,30,31,32,33,35,36,37,41,42,43,44,45,47,48,49,50,51,52,53,54,55,56,57,58,59,60,62,63,64,65,66,67,68,70,75,76,81,82,85,86,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[10911,1,"إبراهيم الشهري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-shahri/r1/","all"],[10913,1,"عبدالرحمن بن عبدالرزاق البدر","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-badr/r1/","all"],[10917,1,"عليجان قوري حمدان","مرتل","https://cdn.mp3quran.net/audio/alijon-hamdan/r1/","all"],[10918,1,"محمد الزبيدي","مرتل","https://cdn.mp3quran.net/audio/muhammad-zubaidi/r1/","all"],[10920,2,"عبد المجيب بنكيران","مرتل","https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/","all"],[212,5,"طارق عبدالغني دعوب","مرتل","https://cdn.mp3quran.net/audio/tareq-daawob/r1/","all"],[10921,1,"محمد ديبيروف","مرتل","https://cdn.mp3quran.net/audio/muhammad-dibirov/r1/","2,12,13,17,18,19,20,24,26,27,31,32,36,37,41,44,53,55,56,67,70,72,76,79"],[10922,1,"عاصم اللحیدان","مرتل","https://cdn.mp3quran.net/audio/asim-luhaidan/r1/","all"],[10923,1,"محمود حرفوش","مرتل","https://cdn.mp3quran.net/audio/mahmoud-harfoush/r1/","all"],[10925,1,"أيمن رشدي سويد","معلم","https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1/","all"],[10926,2,"مصطفى غربي","مرتل","https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/","all"],[10927,5,"نور الدين المسلاتي","مرتل","https://cdn.mp3quran.net/audio/nour-al-din-al-maslati/r1/","all"],[10928,1,"أنس المالك","مرتل","https://cdn.mp3quran.net/audio/anas-almalik/r1/","2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[216,1,"عثمان الأنصاري","مرتل","https://cdn.mp3quran.net/audio/othman-ansari/r1/","1,2,3,4,5,6,7,40,41,42,43,44,46,47,48,49,50,51,52,53,54,55,56,58,59,60,61,62,63,64,65,66,67,68,69,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[217,1,"بندر بليله","مرتل","https://cdn.mp3quran.net/audio/bandar-baleela/r1/","all"],[218,1,"خالد الشريمي","مرتل","https://cdn.mp3quran.net/audio/khalid-shuraimi/r1/","1,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[219,1,"وديع اليمني","مرتل","https://cdn.mp3quran.net/audio/wadee-yamani/r1/","all"],[22,1,"خالد عبدالكافي","مرتل","https://cdn.mp3quran.net/audio/khalid-abdulkafi/r1/","all"],[221,1,"رعد محمد الكردي","مرتل","https://cdn.mp3quran.net/audio/raad-kurdi/r1/","all"],[225,1,"عبدالرحمن العوسي","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-oosi/r1/","all"],[226,1,"خالد الغامدي","مرتل","https://cdn.mp3quran.net/audio/khalid-ghamdi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,39,40,41,42,43,45,46,47,49,50,51,52,53,54,55,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,73,75,76,77,80,82,83,85,86,87,88,89,90,91,92,93,94,95,97,98,99,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[227,1,"رمضان شكور","مرتل","https://cdn.mp3quran.net/audio/ramadan-shakoor/r1/","1,2,3,9,10,12,13,14,23,24,26,29,35,36,39,40,42,43,47,48,49,50,51,57,58,59,60,63,68,69,70,71,72,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,111,112,113,114"],[228,1,"عبدالمجيد الأركاني","مرتل","https://cdn.mp3quran.net/audio/abdulmajeed-arkani/r1/","1,12,14,15,18,19,21,22,40,50,56,76,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[229,1,"محمد خليل القارئ","مرتل","https://cdn.mp3quran.net/audio/muhammad-khalil/r1/","all"],[23,1,"خالد الوهيبي","مرتل","https://cdn.mp3quran.net/audio/khalid-wahaibi/r1/","1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,29,30,31,32"],[230,1,"رامي الدعيس","مرتل","https://cdn.mp3quran.net/audio/rami-duais/r1/","all"],[231,1,"هزاع البلوشي","مرتل","https://cdn.mp3quran.net/audio/hazza-balushi/r1/","1,6,8,12,13,14,15,17,18,19,20,21,22,25,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,61,63,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[236,1,"عبدالرحمن الماجد","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-majed/r1/","all"],[287,5,"مروان العكري","مرتل","https://cdn.mp3quran.net/audio/marwan-akri/r1/","all"],[24,1,"خليفة الطنيجي","مرتل","https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/","all"],[240,1,"سلمان العتيبي","مرتل","https://cdn.mp3quran.net/audio/salman-otaibi/r1/","1,2,3,10,11,14,19,23,25,32,36,38,39,40,46,48,50,52,55,56,58,59,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[241,1,"محمد رفعت","مرتل","https://cdn.mp3quran.net/audio/muhammad-refaat/r1/","1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100"],[286,1,"عبدالله الموسى","معلم","https://cdn.mp3quran.net/audio/abdullah-mousa/r2/","1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[243,1,"عبدالله الموسى","مرتل","https://cdn.mp3quran.net/audio/abdullah-mousa/r1/","all"],[244,1,"عبدالله الخلف","مرتل","https://cdn.mp3quran.net/audio/abdullah-khalaf/r1/","all"],[245,1,"منصور السالمي","مرتل","https://cdn.mp3quran.net/audio/mansour-salimi/r1/","all"],[246,1,"صلاح مصلي","مرتل","https://cdn.mp3quran.net/audio/salah-musalli/r1/","50,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[247,1,"خالد الشارخ","مرتل","https://cdn.mp3quran.net/audio/khalid-sharekh/r1/","2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[248,1,"ناصر العصفور","مرتل","https://cdn.mp3quran.net/audio/nasser-asfour/r1/","all"],[25,1,"داود حمزة","مرتل","https://cdn.mp3quran.net/audio/dawood-hamza/r1/","all"],[250,1,"محمد البخيت","مرتل","https://cdn.mp3quran.net/audio/muhammad-bukhait/r1/","all"],[251,1,"ناصر الماجد","مرتل","https://cdn.mp3quran.net/audio/nasser-majed/r1/","all"],[252,1,"أحمد السويلم","مرتل","https://cdn.mp3quran.net/audio/ahmad-suwailem/r1/","all"],[253,1,"إسلام صبحي","مرتل","https://cdn.mp3quran.net/audio/islam-sobhi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,41,42,43,44,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[254,1,"بدر التركي","مرتل","https://cdn.mp3quran.net/audio/badr-turki/r1/","all"],[255,1,"هيثم الجدعاني","مرتل","https://cdn.mp3quran.net/audio/haitham-jadani/r1/","1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,61,62,63,64,67,68,69,70,72,75,76,77,78,79,80,81,82,83,84,85,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[256,1,"أحمد خليل شاهين","مرتل","https://cdn.mp3quran.net/audio/ahmad-shaheen/r1/","all"],[257,1,"سعد المقرن","مرتل","https://cdn.mp3quran.net/audio/saad-muqrin/r1/","all"],[259,1,"أحمد النفيس","مرتل","https://cdn.mp3quran.net/audio/ahmad-nufais/r1/","all"],[26,2,"رشيد إفراد","مرتل","https://cdn.mp3quran.net/audio/rachid-ifrad/r1/","1,12,13,14,18,20,22,23,25,26,27,28,29,30,31,33,35,36,37,38,39,40,41,42,43,46,47,48,49,67,68,69,70,71,74,75,79,82,86,87,88,89,93,94,104,109,112"],[260,1,"عمر الدريويز","مرتل","https://cdn.mp3quran.net/audio/omar-duraiwiz/r1/","all"],[263,1,"عبدالعزيز العسيري","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-asiri/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,30,31,32,35,36,37,39,40,41,45,49,50,51,52,53,54,55,56,57,63,66,67,69,70,71,72,73,75,76,77,78,80,81,83,86,87,88,89,93,99,101,107,110,112"],[264,2,"يونس اسويلص","مرتل","https://cdn.mp3quran.net/audio/younes-souilass/r1/","1,2,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,50,51,52,53,54,56,57,67,71,73,76,77,78,79,80,81,82,86,89,90,91,93,95,97,112"],[313,20,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r13/","1,93,100,102,103,109,110,111,112,113,114"],[312,19,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r12/","1,2,3,4,5,6,7,8,9,13,85,90,92,93,94,95,99,100,101,103,105,107,108,110,112,113,114"],[311,3,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r11/","94,97,101,107,108,109"],[310,12,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r10/","1,94,95,100,103,105,106,108,109,110,112,113,114"],[309,7,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r9/","1,82,86,87,88,93,94,95,99,102,103,106,108,109,110,111,112,113,114"],[308,16,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r8/","1,2,3,4,5,6,7,8,9,13,77,83,85,86,88,90,92,93,94,95,96,97,99,100,101,103,105,107,108,109,112,113,114"],[301,18,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r7/","all"],[285,13,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r6/","all"],[280,5,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r5/","all"],[279,4,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r4/","all"],[278,6,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r3/","all"],[276,15,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r2/","all"],[265,1,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r1/","all"],[267,1,"عبدالله كامل","مرتل","https://cdn.mp3quran.net/audio/abdullah-kamel/r1/","all"],[268,1,"بيشه وا قادر الكردي","مرتل","https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/","all"],[261,1,"رشيد بلعالية","مرتل","https://cdn.mp3quran.net/audio/rachid-belalia/r2/","46,47,48,49,50"],[27,2,"رشيد بلعالية","مرتل","https://cdn.mp3quran.net/audio/rachid-belalia/r1/","all"],[271,1,"نذير المالكي","مرتل","https://cdn.mp3quran.net/audio/nadhir-maliki/r1/","all"],[296,4,"عكاشة كميني","مرتل","https://cdn.mp3quran.net/audio/okasha-kameny/r2/","all"],[272,12,"عكاشة كميني","مرتل","https://cdn.mp3quran.net/audio/okasha-kameny/r1/","17,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[273,1,"هيثم الدخين","مميز","https://cdn.mp3quran.net/audio/haitham-dukhain/r1/","all"],[274,5,"محمد أبو سنينة","مرتل","https://cdn.mp3quran.net/audio/muhammad-abusnaina/r1/","all"],[275,5,"محمد الأمين قنيوة","مرتل","https://cdn.mp3quran.net/audio/muhammad-qeniwa/r1/","all"],[277,1,"محمود عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/mahmoud-abdulhakam/r1/","all"],[290,9,"أحمد عيسى المعصراوي","مرتل","https://cdn.mp3quran.net/audio/ahmad-masarawi/r2/","51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[289,1,"أحمد عيسى المعصراوي","مرتل","https://cdn.mp3quran.net/audio/ahmad-masarawi/r1/","all"],[291,5,"إبراهيم كشيدان","مرتل","https://cdn.mp3quran.net/audio/ibrahim-kshidan/r1/","all"],[28,1,"زكريا حمامة","مرتل","https://cdn.mp3quran.net/audio/zakaria-hamama/r1/","32,36,44,56,67,76,85"],[292,1,"هاشم أبو دلال","مرتل","https://cdn.mp3quran.net/audio/hashim-abudalal/r1/","all"],[293,1,"فؤاد الخامري","مرتل","https://cdn.mp3quran.net/audio/fouad-khamiri/r1/","all"],[294,1,"سيد أحمد هاشمي","مرتل","https://cdn.mp3quran.net/audio/sayed-hashemi/r1/","all"],[295,1,"خالد كريم محمدي","مرتل","https://cdn.mp3quran.net/audio/khalid-mohammadi/r1/","all"],[297,1,"مال الله عبدالرحمن الجابر","مرتل","https://cdn.mp3quran.net/audio/malallah-jaber/r1/","all"],[298,1,"سلمان الصديق","مرتل","https://cdn.mp3quran.net/audio/salman-siddiq/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[299,1,"حسن صالح","مرتل","https://cdn.mp3quran.net/audio/hassan-saleh/r1/","all"],[302,1,"عبدالرحمن الشحات","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-shahat/r1/","all"],[303,1,"عيسى عمر سناكو","مرتل","https://cdn.mp3quran.net/audio/issa-sanankoua/r1/","all"],[304,1,"هارون بقائي","مرتل","https://cdn.mp3quran.net/audio/haroon-baqai/r1/","1,56,62,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[281,1,"عبدالله بخاري","مرتل","https://cdn.mp3quran.net/audio/abdullah-bukhari/r1/","1,2,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[306,1,"صالح القريشي","مرتل","https://cdn.mp3quran.net/audio/saleh-quraishi/r1/","all"],[3,1,"إبراهيم العسيري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-asiri/r1/","all"],[30,1,"سعد الغامدي","مرتل","https://cdn.mp3quran.net/audio/saad-ghamdi/r1/","all"],[300,1,"صالح الشمراني","مرتل","https://cdn.mp3quran.net/audio/saleh-shamrani/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[307,1,"فيصل الهاجري","مرتل","https://cdn.mp3quran.net/audio/faisal-hajri/r1/","all"],[314,1,"أنس العمادي","مرتل","https://cdn.mp3quran.net/audio/anas-emadi/r1/","all"],[315,1,"عبدالملك العسكر","مرتل","https://cdn.mp3quran.net/audio/abdulmalik-askar/r1/","30,36,40,69,70,71,75"],[316,1,"عبدالكريم الحازمي","مرتل","https://cdn.mp3quran.net/audio/abdulkareem-hazmi/r1/","all"],[317,2,"هشام الهراز","مرتل","https://cdn.mp3quran.net/audio/hicham-lharraz/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[318,1,"عبدالله المشعل","مرتل","https://cdn.mp3quran.net/audio/abdullah-mishal/r1/","8,14,41,49,50,51,52,53,54,55,56"],[319,2,"عبدالعزيز سحيم","مرتل","https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/","1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112"],[31,1,"سعود الشريم","مرتل","https://cdn.mp3quran.net/audio/saud-shuraim/r1/","all"],[32,1,"سهل ياسين","مرتل","https://cdn.mp3quran.net/audio/sahl-yassin/r1/","all"],[33,1,"زكي داغستاني","مرتل","https://cdn.mp3quran.net/audio/zaki-daghistani/r1/","all"],[34,1,"سامي الحسن","مرتل","https://cdn.mp3quran.net/audio/sami-hassan/r1/","1,19,20,24,26,27,32,34,50,55,81,82,86,87,88,91,92,93,94,95,97,102,104,105,109,110,111,112"],[35,1,"سامي الدوسري","مرتل","https://cdn.mp3quran.net/audio/sami-dosari/r1/","2,8,9,12,13,14,29,30,31,32,33,34,35,39,40,41,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[36,1,"سيد رمضان","مرتل","https://cdn.mp3quran.net/audio/sayed-ramadan/r1/","all"],[37,1,"شعبان الصياد","مرتل","https://cdn.mp3quran.net/audio/shaban-sayyad/r1/","2,3,4,5,6,7,9,10,11,12,13,16,17,19,20,21,22,24,26,27,28,29,32,33,35,38,40,41,42,43,45,46,47,52,53,54,59,60,67,68,69,77,78,79,80,81,82,87,88,89,90,91,92,94,95,96,97,98,99,100,101,102,103,104,105"],[38,1,"شيرزاد عبدالرحمن طاهر","مرتل","https://cdn.mp3quran.net/audio/shirzad-taher/r1/","all"],[330,5,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r10/","all"],[329,5,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r9/","all"],[328,13,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r8/","all"],[327,15,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r7/","all"],[326,1,"صابر عبدالحكم","معلم","https://cdn.mp3quran.net/audio/saber-abdulhakam/r6/","all"],[325,1,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r5/","all"],[324,13,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r4/","all"],[323,5,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r3/","all"],[322,1,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r2/","all"],[39,1,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r1/","all"],[4,1,"شيخ أبو بكر الشاطري","مرتل","https://cdn.mp3quran.net/audio/abubakr-shatri/r1/","all"],[40,1,"صالح الصاهود","مرتل","https://cdn.mp3quran.net/audio/saleh-sahood/r1/","all"],[41,1,"صالح آل طالب","مرتل","https://cdn.mp3quran.net/audio/saleh-talib/r1/","1,25,34,38,39,44,45,46,47,55,56,57,58,59,60,61,70,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86"],[42,1,"صالح الهبدان","مرتل","https://cdn.mp3quran.net/audio/saleh-habdan/r1/","all"],[43,1,"صلاح البدير","مرتل","https://cdn.mp3quran.net/audio/salah-budair/r1/","all"],[45,5,"صلاح الهاشم","مرتل","https://cdn.mp3quran.net/audio/salah-hashim/r2/","1,12,40,50,53,75,76"],[44,1,"صلاح الهاشم","مرتل","https://cdn.mp3quran.net/audio/salah-hashim/r1/","all"],[46,1,"صلاح بو خاطر","مرتل","https://cdn.mp3quran.net/audio/salah-bukhatir/r1/","all"],[283,1,"مختار الحاج","مرتل","https://cdn.mp3quran.net/audio/mukhtar-haj/r1/","all"],[48,1,"عادل ريان","مرتل","https://cdn.mp3quran.net/audio/adel-rayyan/r1/","all"],[49,1,"عبدالبارئ الثبيتي","مرتل","https://cdn.mp3quran.net/audio/abdulbari-thubaiti/r1/","all"],[5,1,"أحمد بن علي العجمي","مرتل","https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/","all"],[169,1,"عبدالبارئ محمد","معلم","https://cdn.mp3quran.net/audio/abdulbari-muhammad/r2/","1,3,5,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[50,1,"عبدالبارئ محمد","مرتل","https://cdn.mp3quran.net/audio/abdulbari-muhammad/r1/","all"],[53,1,"عبدالباسط عبدالصمد","مرتل","https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/","all"],[52,2,"عبدالباسط عبدالصمد","مرتل","https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r2/","all"],[51,1,"عبدالباسط عبدالصمد","مجود","https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/","all"],[54,1,"عبدالرحمن السديس","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/","all"],[55,1,"عبدالعزيز الأحمد","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-ahmad/r1/","all"],[56,1,"عبدالعزيز الزهراني","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/","all"],[57,1,"عبدالله البريمي","مرتل","https://cdn.mp3quran.net/audio/abdullah-buraimi/r1/","1,19,23,24,25,31,32,36,49,50,55,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[58,1,"عبدالله البعيجان","مرتل","https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/","all"],[59,1,"عبدالله المطرود","مرتل","https://cdn.mp3quran.net/audio/abdullah-matrood/r1/","all"],[6,1,"أحمد الحواشي","مرتل","https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/","all"],[60,1,"عبدالله بصفر","مرتل","https://cdn.mp3quran.net/audio/abdullah-basfar/r1/","all"],[61,1,"عبدالله خياط","مرتل","https://cdn.mp3quran.net/audio/abdullah-khayyat/r1/","all"],[62,1,"عبدالله عواد الجهني","مرتل","https://cdn.mp3quran.net/audio/abdullah-juhani/r1/","all"],[63,1,"عبدالله غيلان","مرتل","https://cdn.mp3quran.net/audio/abdullah-ghailan/r1/","all"],[258,1,"عبدالرشيد صوفي","مرتل","https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/","all"],[65,7,"عبدالرشيد صوفي","مرتل","https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r2/","all"],[64,3,"عبدالرشيد صوفي","مرتل","https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r1/","all"],[66,1,"عبدالمحسن الحارثي","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-harthi/r1/","all"],[67,1,"عبدالمحسن القاسم","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/","all"],[68,1,"عبدالمحسن العسكر","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-askar/r1/","1,2,7,55"],[69,1,"عبدالمحسن العبيكان","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-obaikan/r1/","all"],[7,1,"أحمد سعود","مرتل","https://cdn.mp3quran.net/audio/ahmad-saud/r1/","85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[70,1,"عبدالهادي أحمد كناكري","مرتل","https://cdn.mp3quran.net/audio/abdulhadi-kanakeri/r1/","all"],[71,1,"عبدالودود حنيف","مرتل","https://cdn.mp3quran.net/audio/abdulwadood-haneef/r1/","all"],[72,1,"عبدالولي الأركاني","مرتل","https://cdn.mp3quran.net/audio/abdulwali-arkani/r1/","all"],[73,1,"علي أبو هاشم","مرتل","https://cdn.mp3quran.net/audio/ali-abuhashim/r1/","11,12,18,19,21,25,50,51,52,53,54,55,56,57"],[305,15,"علي بن عبدالرحمن الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/","all"],[75,5,"علي بن عبدالرحمن الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ali-hudhaifi/r2/","all"],[74,1,"علي بن عبدالرحمن الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/","all"],[76,1,"علي جابر","مرتل","https://cdn.mp3quran.net/audio/ali-jaber/r1/","all"],[77,1,"علي حجاج السويسي","مرتل","https://cdn.mp3quran.net/audio/ali-souissi/r1/","all"],[78,1,"عماد زهير حافظ","مرتل","https://cdn.mp3quran.net/audio/imad-hafez/r1/","all"],[282,1,"عبدالعزيز التركي","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-turki/r1/","all"],[8,1,"أحمد صابر","مرتل","https://cdn.mp3quran.net/audio/ahmad-saber/r1/","all"],[80,2,"عمر القزابري","مرتل","https://cdn.mp3quran.net/audio/omar-kazabri/r1/","all"],[81,1,"فارس عباد","مرتل","https://cdn.mp3quran.net/audio/fares-abbad/r1/","all"],[82,1,"فهد العتيبي","مرتل","https://cdn.mp3quran.net/audio/fahad-otaibi/r1/","50,56,69,72,73,74,75,76"],[83,1,"فهد الكندري","مرتل","https://cdn.mp3quran.net/audio/fahad-kandari/r1/","1,2,6,12,14,17,18,19,22,23,30,31,36,42,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[84,1,"فواز الكعبي","مرتل","https://cdn.mp3quran.net/audio/fawaz-kaabi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,21,22,23,25,26,27,28,29,30,33,35,36,39,40,41,49,54,55,56,57,58,59,62,63,66,67,73,78,87,109,112"],[85,1,"لافي العوني","مرتل","https://cdn.mp3quran.net/audio/lafi-oni/r1/","3,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42,43,44,45,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[86,1,"ناصر القطامي","مرتل","https://cdn.mp3quran.net/audio/nasser-qatami/r1/","all"],[87,1,"نبيل الرفاعي","مرتل","https://cdn.mp3quran.net/audio/nabil-rifai/r1/","all"],[88,1,"نعمة الحسان","مرتل","https://cdn.mp3quran.net/audio/neama-hassan/r1/","all"],[89,1,"هاني الرفاعي","مرتل","https://cdn.mp3quran.net/audio/hani-rifai/r1/","all"],[9,1,"أحمد نعينع","مرتل","https://cdn.mp3quran.net/audio/ahmad-naina/r1/","all"],[90,1,"وليد الدليمي","مرتل","https://cdn.mp3quran.net/audio/waleed-dulaimi/r1/","1,8,11,12,17,19,31,37,39,41,45,48,49,50,51,52,53,54,63,70,75,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[91,8,"وليد النائحي","مرتل","https://cdn.mp3quran.net/audio/waleed-naehi/r1/","all"],[92,1,"ياسر الدوسري","مرتل","https://cdn.mp3quran.net/audio/yasser-dosari/r1/","all"],[93,1,"ياسر القرشي","مرتل","https://cdn.mp3quran.net/audio/yasser-qurashi/r1/","all"],[94,1,"ياسر الفيلكاوي","مرتل","https://cdn.mp3quran.net/audio/yasser-faylakawi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,39,41,44,56,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,113,114"],[95,9,"ياسر المزروعي","مرتل","https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/","all"],[96,1,"يحيى حوا","مرتل","https://cdn.mp3quran.net/audio/yahya-hawwa/r1/","all"],[97,1,"يوسف الشويعي","مرتل","https://cdn.mp3quran.net/audio/yousef-shoaey/r1/","all"],[284,1,"عبدالله عبدل","مرتل","https://cdn.mp3quran.net/audio/abdullah-abdal/r1/","all"]];</script>
+<script>window.SUR=[["الفاتحة",7,"مكية"],["البقرة",286,"مدنية"],["آل عمران",200,"مدنية"],["النساء",176,"مدنية"],["المائدة",120,"مدنية"],["الأنعام",165,"مكية"],["الأعراف",206,"مكية"],["الأنفال",75,"مدنية"],["التوبة",129,"مدنية"],["يونس",109,"مكية"],["هود",123,"مكية"],["يوسف",111,"مكية"],["الرعد",43,"مدنية"],["إبراهيم",52,"مكية"],["الحجر",99,"مكية"],["النحل",128,"مكية"],["الإسراء",111,"مكية"],["الكهف",110,"مكية"],["مريم",98,"مكية"],["طه",135,"مكية"],["الأنبياء",112,"مكية"],["الحج",78,"مدنية"],["المؤمنون",118,"مكية"],["النور",64,"مدنية"],["الفرقان",77,"مكية"],["الشعراء",227,"مكية"],["النمل",93,"مكية"],["القصص",88,"مكية"],["العنكبوت",69,"مكية"],["الروم",60,"مكية"],["لقمان",34,"مكية"],["السجدة",30,"مكية"],["الأحزاب",73,"مدنية"],["سبأ",54,"مكية"],["فاطر",45,"مكية"],["يس",83,"مكية"],["الصافات",182,"مكية"],["ص",88,"مكية"],["الزمر",75,"مكية"],["غافر",85,"مكية"],["فصلت",54,"مكية"],["الشورى",53,"مكية"],["الزخرف",89,"مكية"],["الدّخان",59,"مكية"],["الجاثية",37,"مكية"],["الأحقاف",35,"مكية"],["محمد",38,"مدنية"],["الفتح",29,"مدنية"],["الحجرات",18,"مدنية"],["ق",45,"مكية"],["الذاريات",60,"مكية"],["الطور",49,"مكية"],["النجم",62,"مكية"],["القمر",55,"مكية"],["الرحمن",78,"مدنية"],["الواقعة",96,"مكية"],["الحديد",29,"مدنية"],["المجادلة",22,"مدنية"],["الحشر",24,"مدنية"],["الممتحنة",13,"مدنية"],["الصف",14,"مدنية"],["الجمعة",11,"مدنية"],["المنافقون",11,"مدنية"],["التغابن",18,"مدنية"],["الطلاق",12,"مدنية"],["التحريم",12,"مدنية"],["الملك",30,"مكية"],["القلم",52,"مكية"],["الحاقة",52,"مكية"],["المعارج",44,"مكية"],["نوح",28,"مكية"],["الجن",28,"مكية"],["المزمل",20,"مكية"],["المدثر",56,"مكية"],["القيامة",40,"مكية"],["الإنسان",31,"مدنية"],["المرسلات",50,"مكية"],["النبأ",40,"مكية"],["النازعات",46,"مكية"],["عبس",42,"مكية"],["التكوير",29,"مكية"],["الإنفطار",19,"مكية"],["المطففين",36,"مكية"],["الإنشقاق",25,"مكية"],["البروج",22,"مكية"],["الطارق",17,"مكية"],["الأعلى",19,"مكية"],["الغاشية",26,"مكية"],["الفجر",30,"مكية"],["البلد",20,"مكية"],["الشمس",15,"مكية"],["الليل",21,"مكية"],["الضحى",11,"مكية"],["الشرح",8,"مكية"],["التين",8,"مكية"],["العلق",19,"مكية"],["القدر",5,"مكية"],["البينة",8,"مدنية"],["الزلزلة",8,"مدنية"],["العاديات",11,"مكية"],["القارعة",11,"مكية"],["التكاثر",8,"مكية"],["العصر",3,"مكية"],["الهمزة",9,"مكية"],["الفيل",5,"مكية"],["قريش",4,"مكية"],["الماعون",7,"مكية"],["الكوثر",3,"مكية"],["الكافرون",6,"مكية"],["النصر",3,"مدنية"],["المسد",5,"مكية"],["الإخلاص",4,"مكية"],["الفلق",5,"مكية"],["الناس",6,"مكية"]];window.MOS=[[1,1,"إبراهيم الأخضر","مرتل","https://cdn.mp3quran.net/audio/ibrahim-akhdar/r1/","all"],[10,1,"أكرم العلاقمي","مرتل","https://cdn.mp3quran.net/audio/akram-alaqmi/r1/","all"],[100,1,"ماجد العنزي","مرتل","https://cdn.mp3quran.net/audio/majed-anazi/r1/","1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[133,1,"ماهر المعيقلي","مجود","https://cdn.mp3quran.net/audio/maher-muaiqly/r3/","all"],[103,1,"ماهر المعيقلي","معلم","https://cdn.mp3quran.net/audio/maher-muaiqly/r2/","1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[102,1,"ماهر المعيقلي","مرتل","https://cdn.mp3quran.net/audio/maher-muaiqly/r1/","all"],[104,18,"محمد الأيراوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-iraoui/r1/","1,2,3,4,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[105,1,"محمد البراك","مرتل","https://cdn.mp3quran.net/audio/muhammad-barrak/r1/","1,12,14,36,37,44,45,50,51,52,53,54,55,56,57,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[10912,1,"محمد الطبلاوي","مجود","https://cdn.mp3quran.net/audio/muhammad-tablawi/r2/","all"],[106,1,"محمد الطبلاوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-tablawi/r1/","all"],[107,1,"محمد اللحيدان","مرتل","https://cdn.mp3quran.net/audio/muhammad-luhaidan/r1/","all"],[108,1,"محمد المحيسني","مرتل","https://cdn.mp3quran.net/audio/muhammad-muhaisni/r1/","all"],[320,1,"محمد أيوب","مميز","https://cdn.mp3quran.net/audio/muhammad-ayyub/r2/","all"],[109,1,"محمد أيوب","مرتل","https://cdn.mp3quran.net/audio/muhammad-ayyub/r1/","all"],[11,1,"الحسيني العزازي","معلم","https://cdn.mp3quran.net/audio/husayni-azazi/r1/","58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[110,1,"محمد صالح عالم شاه","مرتل","https://cdn.mp3quran.net/audio/muhammad-shah/r1/","all"],[111,1,"محمد جبريل","مرتل","https://cdn.mp3quran.net/audio/muhammad-jibreel/r1/","all"],[10924,1,"محمد صديق المنشاوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-minshawi/r4/","all"],[114,1,"محمد صديق المنشاوي","معلم","https://cdn.mp3quran.net/audio/muhammad-minshawi/r3/","all"],[113,1,"محمد صديق المنشاوي","مجود","https://cdn.mp3quran.net/audio/muhammad-minshawi/r2/","all"],[112,1,"محمد صديق المنشاوي","مرتل","https://cdn.mp3quran.net/audio/muhammad-minshawi/r1/","all"],[210,10,"محمد عبدالكريم","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r2/","all"],[115,1,"محمد عبدالكريم","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdulkareem/r1/","all"],[117,12,"محمد عبدالحكيم سعيد العبدالله","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdullah/r2/","all"],[116,11,"محمد عبدالحكيم سعيد العبدالله","مرتل","https://cdn.mp3quran.net/audio/muhammad-abdullah/r1/","all"],[332,1,"محمود خليل الحصري","معلم","https://cdn.mp3quran.net/audio/mahmoud-husary/r6/","all"],[270,5,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r5/","all"],[269,13,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r4/","all"],[120,2,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r3/","all"],[119,1,"محمود خليل الحصري","مجود","https://cdn.mp3quran.net/audio/mahmoud-husary/r2/","all"],[118,1,"محمود خليل الحصري","مرتل","https://cdn.mp3quran.net/audio/mahmoud-husary/r1/","all"],[12,1,"إدريس أبكر","مرتل","https://cdn.mp3quran.net/audio/idrees-abkar/r1/","all"],[122,1,"محمود علي البنا","مجود","https://cdn.mp3quran.net/audio/mahmoud-banna/r2/","all"],[121,1,"محمود علي البنا","مرتل","https://cdn.mp3quran.net/audio/mahmoud-banna/r1/","all"],[124,12,"مشاري العفاسي","مرتل","https://cdn.mp3quran.net/audio/mishary-alafasy/r2/","12,14,25,87,97,99"],[123,1,"مشاري العفاسي","مرتل","https://cdn.mp3quran.net/audio/mishary-alafasy/r1/","all"],[288,1,"مصطفى إسماعيل","مجود","https://cdn.mp3quran.net/audio/mustafa-ismail/r2/","all"],[125,1,"مصطفى إسماعيل","مرتل","https://cdn.mp3quran.net/audio/mustafa-ismail/r1/","all"],[126,1,"مصطفى اللاهوني","مرتل","https://cdn.mp3quran.net/audio/mustafa-lahouni/r1/","all"],[127,1,"مصطفى رعد العزاوي","مرتل","https://cdn.mp3quran.net/audio/mustafa-azzawi/r1/","all"],[128,1,"معمر الأندونيسي","مرتل","https://cdn.mp3quran.net/audio/muammar-za/r1/","36,93,94,97,101,109,110,111"],[196,16,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r5/","all"],[195,15,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r4/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77"],[182,1,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r3/","all"],[180,12,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r2/","all"],[129,13,"مفتاح السلطني","مرتل","https://cdn.mp3quran.net/audio/muftah-saltani/r1/","all"],[13,1,"الزين محمد أحمد","مرتل","https://cdn.mp3quran.net/audio/zain-ahmad/r1/","all"],[134,2,"محمد سايد","مرتل","https://cdn.mp3quran.net/audio/muhammad-saayed/r1/","all"],[135,1,"عبدالرحمن السويّد","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-suwayid/r1/","1,2,3,4,5,6,7,8,9,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[136,1,"عبدالإله بن عون","مرتل","https://cdn.mp3quran.net/audio/abdulelah-aoun/r1/","all"],[137,1,"أحمد طالب بن حميد","مرتل","https://cdn.mp3quran.net/audio/ahmad-humaid/r1/","1,2,3,4,5,6,7,8,10,11,12,13,15,18,19,20,21,22,25,26,27,28,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[138,13,"نورين محمد صديق","مرتل","https://cdn.mp3quran.net/audio/noreen-siddiq/r1/","all"],[139,1,"ماجد الزامل","مرتل","https://cdn.mp3quran.net/audio/majed-zamil/r1/","all"],[14,2,"القارئ ياسين","مرتل","https://cdn.mp3quran.net/audio/yassen-jazairi/r1/","all"],[149,1,"ماهر شخاشيرو","مرتل","https://cdn.mp3quran.net/audio/maher-shakhashiro/r1/","all"],[15,1,"العشري عمران","مرتل","https://cdn.mp3quran.net/audio/ashri-omran/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[150,1,"محمد المنشد","مرتل","https://cdn.mp3quran.net/audio/muhammad-monshed/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,80,81,82,83,84,85,86,87,88,90,91,92,93,94,95,96,97,98,99,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[151,12,"محمود الشيمي","مرتل","https://cdn.mp3quran.net/audio/mahmoud-sheimy/r1/","all"],[152,1,"ياسر سلامة","مرتل","https://cdn.mp3quran.net/audio/yasser-salama/r1/","all"],[153,1,"أخيل عبدالحي روا","مرتل","https://cdn.mp3quran.net/audio/akhil-rawa/r1/","50,51,52,56"],[154,1,"أستاذ زامري","مرتل","https://cdn.mp3quran.net/audio/zamri-abdullah/r1/","32,44,55,56,61,67,76"],[159,1,"خالد المهنا","مرتل","https://cdn.mp3quran.net/audio/khalid-mohanna/r1/","all"],[16,2,"العيون الكوشي","مرتل","https://cdn.mp3quran.net/audio/laayoun-kouchi/r1/","all"],[160,1,"عادل الكلباني","مرتل","https://cdn.mp3quran.net/audio/adel-kalbani/r1/","all"],[161,1,"موسى بلال","مرتل","https://cdn.mp3quran.net/audio/musa-bilal/r1/","all"],[162,1,"حسين آل الشيخ","مرتل","https://cdn.mp3quran.net/audio/hussain-sheikh/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,22,23,24,25,26,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[163,1,"حاتم فريد الواعر","مرتل","https://cdn.mp3quran.net/audio/hatem-waer/r1/","all"],[164,1,"إبراهيم الجرمي","مرتل","https://cdn.mp3quran.net/audio/ibrahim-jormy/r1/","all"],[165,1,"محمود الرفاعي","مرتل","https://cdn.mp3quran.net/audio/mahmoud-rifai/r1/","all"],[166,1,"ناصر العبيد","مرتل","https://cdn.mp3quran.net/audio/nasser-obaid/r1/","3,7,10,13,14,15,19,21,25,26,27,32,35,36,37,38,39,40,41,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[167,1,"واصل المذن","مرتل","https://cdn.mp3quran.net/audio/wasel-methen/r1/","8,9,36,38,42,45,50,59,60"],[17,1,"توفيق الصايغ","مرتل","https://cdn.mp3quran.net/audio/tawfeeq-sayegh/r1/","all"],[232,1,"إبراهيم الدوسري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-dosari/r2/","all"],[178,2,"إبراهيم الدوسري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-dosari/r1/","all"],[18,1,"جمال شاكر عبدالله","مرتل","https://cdn.mp3quran.net/audio/jamal-abdullah/r1/","all"],[181,1,"جمعان العصيمي","مرتل","https://cdn.mp3quran.net/audio/jamaan-osaimi/r1/","all"],[183,1,"رضية عبدالرحمن","مرتل","https://cdn.mp3quran.net/audio/rodziah-abdulrahman/r1/","3,8,33,35"],[184,1,"رقية سولونق","مرتل","https://cdn.mp3quran.net/audio/rogayah-sulong/r1/","36"],[185,1,"سابينة مامات","مرتل","https://cdn.mp3quran.net/audio/sapinah-mamat/r1/","3,14,21,22"],[187,1,"سيدين عبدالرحمن","مرتل","https://cdn.mp3quran.net/audio/saidin-abdulrahman/r1/","17,23,56,75"],[188,1,"عبدالغني عبدالله","مرتل","https://cdn.mp3quran.net/audio/abdulghani-abdullah/r1/","1,2,5,6,9,67,87,91,92,94,95,97,114"],[189,1,"عبدالله فهمي","مرتل","https://cdn.mp3quran.net/audio/abdullah-fahmi/r1/","1,36,53,75"],[19,1,"حمد الدغريري","مرتل","https://cdn.mp3quran.net/audio/hamad-daghriri/r1/","1,2,12,13,19,21,23,27,29,31,36,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[190,1,"محمد الحافظ","مرتل","https://cdn.mp3quran.net/audio/muhammad-hafiz/r1/","1,19,31"],[191,1,"محمد حفص علي","مرتل","https://cdn.mp3quran.net/audio/muhammad-ali/r1/","1,9,11,13,67"],[192,1,"محمد خير النور","مرتل","https://cdn.mp3quran.net/audio/muhammad-anuar/r1/","1,12,19,31"],[193,1,"يوسف بن نوح أحمد","مرتل","https://cdn.mp3quran.net/audio/yousef-ahmad/r1/","all"],[194,1,"جمال الدين الزيلعي","مرتل","https://cdn.mp3quran.net/audio/jamaluddin-zailai/r1/","1,19,32,54,67,70,73,91"],[197,1,"معيض الحارثي","مرتل","https://cdn.mp3quran.net/audio/moeedh-harthi/r1/","all"],[198,1,"محمد رشاد الشريف","مرتل","https://cdn.mp3quran.net/audio/muhammad-shareef/r1/","all"],[2,1,"إبراهيم الجبرين","مرتل","https://cdn.mp3quran.net/audio/ibrahim-jibreen/r1/","1,2,3,4,6,7,8,10,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,30,31,32,33,34,35,36,37,38,39,40,41,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[20,1,"خالد الجليل","مرتل","https://cdn.mp3quran.net/audio/khalid-jalil/r1/","all"],[201,1,"أحمد الطرابلسي","مرتل","https://cdn.mp3quran.net/audio/ahmad-tarabulsi/r2/","all"],[199,5,"أحمد الطرابلسي","مرتل","https://cdn.mp3quran.net/audio/ahmad-tarabulsi/r1/","all"],[202,1,"عبدالله الكندري","مرتل","https://cdn.mp3quran.net/audio/abdullah-kandari/r1/","all"],[203,1,"أحمد عامر","مرتل","https://cdn.mp3quran.net/audio/ahmad-amer/r1/","all"],[204,1,"إبراهيم السعدان","مرتل","https://cdn.mp3quran.net/audio/ibrahim-saadan/r1/","1,4,5,6,7,8,9,11,12,15,16,19,20,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[205,1,"أحمد الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ahmad-hudhaifi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,34,35,36,38,39,41,42,43,44,45,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[206,1,"محمد عثمان خان","مرتل","https://cdn.mp3quran.net/audio/muhammad-khan/r1/","all"],[207,1,"يوسف الدغوش","مرتل","https://cdn.mp3quran.net/audio/youssef-edghouch/r1/","1,3,55,67,71,73,75,78,82,85,87,88,90,91,92,100,105,106,107,108,109,110,111,112,113,114"],[208,5,"الدوكالي محمد العالم","مرتل","https://cdn.mp3quran.net/audio/dokali-alim/r1/","all"],[209,1,"وشيار حيدر اربيلي","مرتل","https://cdn.mp3quran.net/audio/wishear-arbili/r1/","55,56"],[21,1,"خالد القحطاني","مرتل","https://cdn.mp3quran.net/audio/khalid-qahtani/r1/","all"],[211,13,"الفاتح محمد الزبير","مرتل","https://cdn.mp3quran.net/audio/fateh-zubair/r1/","all"],[10914,1,"عبدالله القرافي","مرتل","https://cdn.mp3quran.net/audio/abdullah-qarafi/r1/","all"],[10915,1,"عبدالبديع غيلان","مرتل","https://cdn.mp3quran.net/audio/abdulbadi-ghailan/r1/","all"],[340,1,"محمد برهجي","مرتل","https://cdn.mp3quran.net/audio/muhammad-burhaji/r1/","all"],[10904,1,"يوسف العيدروس","مميز","https://cdn.mp3quran.net/audio/yousef-aidarous/r1/","all"],[10905,1,"حسن الدغريري","مرتل","https://cdn.mp3quran.net/audio/hassan-daghriri/r1/","all"],[10906,1,"محمد الفقيه","مرتل","https://cdn.mp3quran.net/audio/muhammad-faqih/r1/","all"],[10908,1,"جنيد آدم عبدالله","مرتل","https://cdn.mp3quran.net/audio/junaid-abdullah/r1/","all"],[10909,1,"خالد الزيادي","مرتل","https://cdn.mp3quran.net/audio/khalid-ziyadi/r1/","all"],[10910,1,"الوليد الشمسان","مرتل","https://cdn.mp3quran.net/audio/waleed-shamsan/r1/","1,8,17,19,20,24,25,26,29,30,31,32,33,35,36,37,41,42,43,44,45,47,48,49,50,51,52,53,54,55,56,57,58,59,60,62,63,64,65,66,67,68,70,75,76,81,82,85,86,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[10911,1,"إبراهيم الشهري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-shahri/r1/","all"],[10913,1,"عبدالرحمن بن عبدالرزاق البدر","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-badr/r1/","all"],[10917,1,"عليجان قوري حمدان","مرتل","https://cdn.mp3quran.net/audio/alijon-hamdan/r1/","all"],[10918,1,"محمد الزبيدي","مرتل","https://cdn.mp3quran.net/audio/muhammad-zubaidi/r1/","all"],[10920,2,"عبد المجيب بنكيران","مرتل","https://cdn.mp3quran.net/audio/abdelmoujib-benkirane/r1/","all"],[212,5,"طارق عبدالغني دعوب","مرتل","https://cdn.mp3quran.net/audio/tareq-daawob/r1/","all"],[10921,1,"محمد ديبيروف","مرتل","https://cdn.mp3quran.net/audio/muhammad-dibirov/r1/","2,12,13,17,18,19,20,24,26,27,31,32,36,37,41,44,53,55,56,67,70,72,76,79"],[10922,1,"عاصم اللحیدان","مرتل","https://cdn.mp3quran.net/audio/asim-luhaidan/r1/","all"],[10923,1,"محمود حرفوش","مرتل","https://cdn.mp3quran.net/audio/mahmoud-harfoush/r1/","all"],[10925,1,"أيمن رشدي سويد","معلم","https://cdn.mp3quran.net/audio/ayman-rushdi-swaid/r1/","all"],[10926,2,"مصطفى غربي","مرتل","https://cdn.mp3quran.net/audio/mustapha-gharbi/r1/","all"],[10927,5,"نور الدين المسلاتي","مرتل","https://cdn.mp3quran.net/audio/nour-al-din-al-maslati/r1/","all"],[10928,1,"أنس المالك","مرتل","https://cdn.mp3quran.net/audio/anas-almalik/r1/","2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[216,1,"عثمان الأنصاري","مرتل","https://cdn.mp3quran.net/audio/othman-ansari/r1/","1,2,3,4,5,6,7,40,41,42,43,44,46,47,48,49,50,51,52,53,54,55,56,58,59,60,61,62,63,64,65,66,67,68,69,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[217,1,"بندر بليله","مرتل","https://cdn.mp3quran.net/audio/bandar-baleela/r1/","all"],[218,1,"خالد الشريمي","مرتل","https://cdn.mp3quran.net/audio/khalid-shuraimi/r1/","1,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[219,1,"وديع اليمني","مرتل","https://cdn.mp3quran.net/audio/wadee-yamani/r1/","all"],[22,1,"خالد عبدالكافي","مرتل","https://cdn.mp3quran.net/audio/khalid-abdulkafi/r1/","all"],[221,1,"رعد محمد الكردي","مرتل","https://cdn.mp3quran.net/audio/raad-kurdi/r1/","all"],[225,1,"عبدالرحمن العوسي","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-oosi/r1/","all"],[226,1,"خالد الغامدي","مرتل","https://cdn.mp3quran.net/audio/khalid-ghamdi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,39,40,41,42,43,45,46,47,49,50,51,52,53,54,55,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,73,75,76,77,80,82,83,85,86,87,88,89,90,91,92,93,94,95,97,98,99,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[227,1,"رمضان شكور","مرتل","https://cdn.mp3quran.net/audio/ramadan-shakoor/r1/","1,2,3,9,10,12,13,14,23,24,26,29,35,36,39,40,42,43,47,48,49,50,51,57,58,59,60,63,68,69,70,71,72,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,111,112,113,114"],[228,1,"عبدالمجيد الأركاني","مرتل","https://cdn.mp3quran.net/audio/abdulmajeed-arkani/r1/","1,12,14,15,18,19,21,22,40,50,56,76,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[229,1,"محمد خليل القارئ","مرتل","https://cdn.mp3quran.net/audio/muhammad-khalil/r1/","all"],[23,1,"خالد الوهيبي","مرتل","https://cdn.mp3quran.net/audio/khalid-wahaibi/r1/","1,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,24,25,29,30,31,32"],[230,1,"رامي الدعيس","مرتل","https://cdn.mp3quran.net/audio/rami-duais/r1/","all"],[231,1,"هزاع البلوشي","مرتل","https://cdn.mp3quran.net/audio/hazza-balushi/r1/","1,6,8,12,13,14,15,17,18,19,20,21,22,25,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,49,50,51,52,53,54,55,56,57,61,63,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[236,1,"عبدالرحمن الماجد","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-majed/r1/","all"],[287,5,"مروان العكري","مرتل","https://cdn.mp3quran.net/audio/marwan-akri/r1/","all"],[24,1,"خليفة الطنيجي","مرتل","https://cdn.mp3quran.net/audio/khalifa-tunaiji/r1/","all"],[240,1,"سلمان العتيبي","مرتل","https://cdn.mp3quran.net/audio/salman-otaibi/r1/","1,2,3,10,11,14,19,23,25,32,36,38,39,40,46,48,50,52,55,56,58,59,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[241,1,"محمد رفعت","مرتل","https://cdn.mp3quran.net/audio/muhammad-refaat/r1/","1,10,11,12,17,18,19,20,48,54,55,56,69,72,73,75,76,77,78,79,81,82,83,85,86,87,88,89,96,98,100"],[286,1,"عبدالله الموسى","معلم","https://cdn.mp3quran.net/audio/abdullah-mousa/r2/","1,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[243,1,"عبدالله الموسى","مرتل","https://cdn.mp3quran.net/audio/abdullah-mousa/r1/","all"],[244,1,"عبدالله الخلف","مرتل","https://cdn.mp3quran.net/audio/abdullah-khalaf/r1/","all"],[245,1,"منصور السالمي","مرتل","https://cdn.mp3quran.net/audio/mansour-salimi/r1/","all"],[246,1,"صلاح مصلي","مرتل","https://cdn.mp3quran.net/audio/salah-musalli/r1/","50,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[247,1,"خالد الشارخ","مرتل","https://cdn.mp3quran.net/audio/khalid-sharekh/r1/","2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[248,1,"ناصر العصفور","مرتل","https://cdn.mp3quran.net/audio/nasser-asfour/r1/","all"],[25,1,"داود حمزة","مرتل","https://cdn.mp3quran.net/audio/dawood-hamza/r1/","all"],[250,1,"محمد البخيت","مرتل","https://cdn.mp3quran.net/audio/muhammad-bukhait/r1/","all"],[251,1,"ناصر الماجد","مرتل","https://cdn.mp3quran.net/audio/nasser-majed/r1/","all"],[252,1,"أحمد السويلم","مرتل","https://cdn.mp3quran.net/audio/ahmad-suwailem/r1/","all"],[253,1,"إسلام صبحي","مرتل","https://cdn.mp3quran.net/audio/islam-sobhi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,38,41,42,43,44,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[254,1,"بدر التركي","مرتل","https://cdn.mp3quran.net/audio/badr-turki/r1/","all"],[255,1,"هيثم الجدعاني","مرتل","https://cdn.mp3quran.net/audio/haitham-jadani/r1/","1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,19,20,21,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,61,62,63,64,67,68,69,70,72,75,76,77,78,79,80,81,82,83,84,85,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[256,1,"أحمد خليل شاهين","مرتل","https://cdn.mp3quran.net/audio/ahmad-shaheen/r1/","all"],[257,1,"سعد المقرن","مرتل","https://cdn.mp3quran.net/audio/saad-muqrin/r1/","all"],[259,1,"أحمد النفيس","مرتل","https://cdn.mp3quran.net/audio/ahmad-nufais/r1/","all"],[26,2,"رشيد إفراد","مرتل","https://cdn.mp3quran.net/audio/rachid-ifrad/r1/","1,12,13,14,18,20,22,23,25,26,27,28,29,30,31,33,35,36,37,38,39,40,41,42,43,46,47,48,49,67,68,69,70,71,74,75,79,82,86,87,88,89,93,94,104,109,112"],[260,1,"عمر الدريويز","مرتل","https://cdn.mp3quran.net/audio/omar-duraiwiz/r1/","all"],[263,1,"عبدالعزيز العسيري","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-asiri/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,30,31,32,35,36,37,39,40,41,45,49,50,51,52,53,54,55,56,57,63,66,67,69,70,71,72,73,75,76,77,78,80,81,83,86,87,88,89,93,99,101,107,110,112"],[264,2,"يونس اسويلص","مرتل","https://cdn.mp3quran.net/audio/younes-souilass/r1/","1,2,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,45,46,47,48,50,51,52,53,54,56,57,67,71,73,76,77,78,79,80,81,82,86,89,90,91,93,95,97,112"],[313,20,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r13/","1,93,100,102,103,109,110,111,112,113,114"],[312,19,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r12/","1,2,3,4,5,6,7,8,9,13,85,90,92,93,94,95,99,100,101,103,105,107,108,110,112,113,114"],[311,3,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r11/","94,97,101,107,108,109"],[310,12,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r10/","1,94,95,100,103,105,106,108,109,110,112,113,114"],[309,7,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r9/","1,82,86,87,88,93,94,95,99,102,103,106,108,109,110,111,112,113,114"],[308,16,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r8/","1,2,3,4,5,6,7,8,9,13,77,83,85,86,88,90,92,93,94,95,96,97,99,100,101,103,105,107,108,109,112,113,114"],[301,18,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r7/","all"],[285,13,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r6/","all"],[280,5,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r5/","all"],[279,4,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r4/","all"],[278,6,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r3/","all"],[276,15,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r2/","all"],[265,1,"أحمد ديبان","مرتل","https://cdn.mp3quran.net/audio/ahmad-deeban/r1/","all"],[267,1,"عبدالله كامل","مرتل","https://cdn.mp3quran.net/audio/abdullah-kamel/r1/","all"],[268,1,"بيشه وا قادر الكردي","مرتل","https://cdn.mp3quran.net/audio/peshawa-kurdi/r1/","all"],[261,1,"رشيد بلعالية","مرتل","https://cdn.mp3quran.net/audio/rachid-belalia/r2/","46,47,48,49,50"],[27,2,"رشيد بلعالية","مرتل","https://cdn.mp3quran.net/audio/rachid-belalia/r1/","all"],[271,1,"نذير المالكي","مرتل","https://cdn.mp3quran.net/audio/nadhir-maliki/r1/","all"],[296,4,"عكاشة كميني","مرتل","https://cdn.mp3quran.net/audio/okasha-kameny/r2/","all"],[272,12,"عكاشة كميني","مرتل","https://cdn.mp3quran.net/audio/okasha-kameny/r1/","17,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[273,1,"هيثم الدخين","مميز","https://cdn.mp3quran.net/audio/haitham-dukhain/r1/","all"],[274,5,"محمد أبو سنينة","مرتل","https://cdn.mp3quran.net/audio/muhammad-abusnaina/r1/","all"],[275,5,"محمد الأمين قنيوة","مرتل","https://cdn.mp3quran.net/audio/muhammad-qeniwa/r1/","all"],[277,1,"محمود عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/mahmoud-abdulhakam/r1/","all"],[290,9,"أحمد عيسى المعصراوي","مرتل","https://cdn.mp3quran.net/audio/ahmad-masarawi/r2/","51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[289,1,"أحمد عيسى المعصراوي","مرتل","https://cdn.mp3quran.net/audio/ahmad-masarawi/r1/","all"],[291,5,"إبراهيم كشيدان","مرتل","https://cdn.mp3quran.net/audio/ibrahim-kshidan/r1/","all"],[28,1,"زكريا حمامة","مرتل","https://cdn.mp3quran.net/audio/zakaria-hamama/r1/","32,36,44,56,67,76,85"],[292,1,"هاشم أبو دلال","مرتل","https://cdn.mp3quran.net/audio/hashim-abudalal/r1/","all"],[293,1,"فؤاد الخامري","مرتل","https://cdn.mp3quran.net/audio/fouad-khamiri/r1/","all"],[294,1,"سيد أحمد هاشمي","مرتل","https://cdn.mp3quran.net/audio/sayed-hashemi/r1/","all"],[295,1,"خالد كريم محمدي","مرتل","https://cdn.mp3quran.net/audio/khalid-mohammadi/r1/","all"],[297,1,"مال الله عبدالرحمن الجابر","مرتل","https://cdn.mp3quran.net/audio/malallah-jaber/r1/","all"],[298,1,"سلمان الصديق","مرتل","https://cdn.mp3quran.net/audio/salman-siddiq/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[299,1,"حسن صالح","مرتل","https://cdn.mp3quran.net/audio/hassan-saleh/r1/","all"],[302,1,"عبدالرحمن الشحات","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-shahat/r1/","all"],[303,1,"عيسى عمر سناكو","مرتل","https://cdn.mp3quran.net/audio/issa-sanankoua/r1/","all"],[304,1,"هارون بقائي","مرتل","https://cdn.mp3quran.net/audio/haroon-baqai/r1/","1,56,62,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[281,1,"عبدالله بخاري","مرتل","https://cdn.mp3quran.net/audio/abdullah-bukhari/r1/","1,2,36,37,38,39,40,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[306,1,"صالح القريشي","مرتل","https://cdn.mp3quran.net/audio/saleh-quraishi/r1/","all"],[3,1,"إبراهيم العسيري","مرتل","https://cdn.mp3quran.net/audio/ibrahim-asiri/r1/","all"],[30,1,"سعد الغامدي","مرتل","https://cdn.mp3quran.net/audio/saad-ghamdi/r1/","all"],[300,1,"صالح الشمراني","مرتل","https://cdn.mp3quran.net/audio/saleh-shamrani/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[307,1,"فيصل الهاجري","مرتل","https://cdn.mp3quran.net/audio/faisal-hajri/r1/","all"],[314,1,"أنس العمادي","مرتل","https://cdn.mp3quran.net/audio/anas-emadi/r1/","all"],[315,1,"عبدالملك العسكر","مرتل","https://cdn.mp3quran.net/audio/abdulmalik-askar/r1/","30,36,40,69,70,71,75"],[316,1,"عبدالكريم الحازمي","مرتل","https://cdn.mp3quran.net/audio/abdulkareem-hazmi/r1/","all"],[317,2,"هشام الهراز","مرتل","https://cdn.mp3quran.net/audio/hicham-lharraz/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[318,1,"عبدالله المشعل","مرتل","https://cdn.mp3quran.net/audio/abdullah-mishal/r1/","8,14,41,49,50,51,52,53,54,55,56"],[319,2,"عبدالعزيز سحيم","مرتل","https://cdn.mp3quran.net/audio/abdelaziz-sheim/r1/","1,18,19,31,49,50,51,55,56,66,67,72,75,87,89,112"],[31,1,"سعود الشريم","مرتل","https://cdn.mp3quran.net/audio/saud-shuraim/r1/","all"],[32,1,"سهل ياسين","مرتل","https://cdn.mp3quran.net/audio/sahl-yassin/r1/","all"],[33,1,"زكي داغستاني","مرتل","https://cdn.mp3quran.net/audio/zaki-daghistani/r1/","all"],[34,1,"سامي الحسن","مرتل","https://cdn.mp3quran.net/audio/sami-hassan/r1/","1,19,20,24,26,27,32,34,50,55,81,82,86,87,88,91,92,93,94,95,97,102,104,105,109,110,111,112"],[35,1,"سامي الدوسري","مرتل","https://cdn.mp3quran.net/audio/sami-dosari/r1/","2,8,9,12,13,14,29,30,31,32,33,34,35,39,40,41,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[36,1,"سيد رمضان","مرتل","https://cdn.mp3quran.net/audio/sayed-ramadan/r1/","all"],[37,1,"شعبان الصياد","مرتل","https://cdn.mp3quran.net/audio/shaban-sayyad/r1/","2,3,4,5,6,7,9,10,11,12,13,16,17,19,20,21,22,24,26,27,28,29,32,33,35,38,40,41,42,43,45,46,47,52,53,54,59,60,67,68,69,77,78,79,80,81,82,87,88,89,90,91,92,94,95,96,97,98,99,100,101,102,103,104,105"],[38,1,"شيرزاد عبدالرحمن طاهر","مرتل","https://cdn.mp3quran.net/audio/shirzad-taher/r1/","all"],[330,5,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r10/","all"],[329,5,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r9/","all"],[328,13,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r8/","all"],[327,15,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r7/","all"],[326,1,"صابر عبدالحكم","معلم","https://cdn.mp3quran.net/audio/saber-abdulhakam/r6/","all"],[325,1,"صابر عبدالحكم","مجود","https://cdn.mp3quran.net/audio/saber-abdulhakam/r5/","all"],[324,13,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r4/","all"],[323,5,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r3/","all"],[322,1,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r2/","all"],[39,1,"صابر عبدالحكم","مرتل","https://cdn.mp3quran.net/audio/saber-abdulhakam/r1/","all"],[4,1,"شيخ أبو بكر الشاطري","مرتل","https://cdn.mp3quran.net/audio/abubakr-shatri/r1/","all"],[40,1,"صالح الصاهود","مرتل","https://cdn.mp3quran.net/audio/saleh-sahood/r1/","all"],[41,1,"صالح آل طالب","مرتل","https://cdn.mp3quran.net/audio/saleh-talib/r1/","1,25,34,38,39,44,45,46,47,55,56,57,58,59,60,61,70,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86"],[42,1,"صالح الهبدان","مرتل","https://cdn.mp3quran.net/audio/saleh-habdan/r1/","all"],[43,1,"صلاح البدير","مرتل","https://cdn.mp3quran.net/audio/salah-budair/r1/","all"],[45,5,"صلاح الهاشم","مرتل","https://cdn.mp3quran.net/audio/salah-hashim/r2/","1,12,40,50,53,75,76"],[44,1,"صلاح الهاشم","مرتل","https://cdn.mp3quran.net/audio/salah-hashim/r1/","all"],[46,1,"صلاح بو خاطر","مرتل","https://cdn.mp3quran.net/audio/salah-bukhatir/r1/","all"],[283,1,"مختار الحاج","مرتل","https://cdn.mp3quran.net/audio/mukhtar-haj/r1/","all"],[48,1,"عادل ريان","مرتل","https://cdn.mp3quran.net/audio/adel-rayyan/r1/","all"],[49,1,"عبدالبارئ الثبيتي","مرتل","https://cdn.mp3quran.net/audio/abdulbari-thubaiti/r1/","all"],[5,1,"أحمد بن علي العجمي","مرتل","https://cdn.mp3quran.net/audio/ahmad-ajmi/r1/","all"],[169,1,"عبدالبارئ محمد","معلم","https://cdn.mp3quran.net/audio/abdulbari-muhammad/r2/","1,3,5,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[50,1,"عبدالبارئ محمد","مرتل","https://cdn.mp3quran.net/audio/abdulbari-muhammad/r1/","all"],[53,1,"عبدالباسط عبدالصمد","مرتل","https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r3/","all"],[52,2,"عبدالباسط عبدالصمد","مرتل","https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r2/","all"],[51,1,"عبدالباسط عبدالصمد","مجود","https://cdn.mp3quran.net/audio/abdulbasit-abdulsamad/r1/","all"],[54,1,"عبدالرحمن السديس","مرتل","https://cdn.mp3quran.net/audio/abdulrahman-sudais/r1/","all"],[55,1,"عبدالعزيز الأحمد","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-ahmad/r1/","all"],[56,1,"عبدالعزيز الزهراني","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-zahrani/r1/","all"],[57,1,"عبدالله البريمي","مرتل","https://cdn.mp3quran.net/audio/abdullah-buraimi/r1/","1,19,23,24,25,31,32,36,49,50,55,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[58,1,"عبدالله البعيجان","مرتل","https://cdn.mp3quran.net/audio/abdullah-buaijan/r1/","all"],[59,1,"عبدالله المطرود","مرتل","https://cdn.mp3quran.net/audio/abdullah-matrood/r1/","all"],[6,1,"أحمد الحواشي","مرتل","https://cdn.mp3quran.net/audio/ahmad-hawashi/r1/","all"],[60,1,"عبدالله بصفر","مرتل","https://cdn.mp3quran.net/audio/abdullah-basfar/r1/","all"],[61,1,"عبدالله خياط","مرتل","https://cdn.mp3quran.net/audio/abdullah-khayyat/r1/","all"],[62,1,"عبدالله عواد الجهني","مرتل","https://cdn.mp3quran.net/audio/abdullah-juhani/r1/","all"],[63,1,"عبدالله غيلان","مرتل","https://cdn.mp3quran.net/audio/abdullah-ghailan/r1/","all"],[258,1,"عبدالرشيد صوفي","مرتل","https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r3/","all"],[65,7,"عبدالرشيد صوفي","مرتل","https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r2/","all"],[64,3,"عبدالرشيد صوفي","مرتل","https://cdn.mp3quran.net/audio/abdulrasheed-sufi/r1/","all"],[66,1,"عبدالمحسن الحارثي","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-harthi/r1/","all"],[67,1,"عبدالمحسن القاسم","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-qasim/r1/","all"],[68,1,"عبدالمحسن العسكر","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-askar/r1/","1,2,7,55"],[69,1,"عبدالمحسن العبيكان","مرتل","https://cdn.mp3quran.net/audio/abdulmohsen-obaikan/r1/","all"],[7,1,"أحمد سعود","مرتل","https://cdn.mp3quran.net/audio/ahmad-saud/r1/","85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[70,1,"عبدالهادي أحمد كناكري","مرتل","https://cdn.mp3quran.net/audio/abdulhadi-kanakeri/r1/","all"],[71,1,"عبدالودود حنيف","مرتل","https://cdn.mp3quran.net/audio/abdulwadood-haneef/r1/","all"],[72,1,"عبدالولي الأركاني","مرتل","https://cdn.mp3quran.net/audio/abdulwali-arkani/r1/","all"],[73,1,"علي أبو هاشم","مرتل","https://cdn.mp3quran.net/audio/ali-abuhashim/r1/","11,12,18,19,21,25,50,51,52,53,54,55,56,57"],[305,15,"علي بن عبدالرحمن الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ali-hudhaifi/r3/","all"],[75,5,"علي بن عبدالرحمن الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ali-hudhaifi/r2/","all"],[74,1,"علي بن عبدالرحمن الحذيفي","مرتل","https://cdn.mp3quran.net/audio/ali-hudhaifi/r1/","all"],[76,1,"علي جابر","مرتل","https://cdn.mp3quran.net/audio/ali-jaber/r1/","all"],[77,1,"علي حجاج السويسي","مرتل","https://cdn.mp3quran.net/audio/ali-souissi/r1/","all"],[78,1,"عماد زهير حافظ","مرتل","https://cdn.mp3quran.net/audio/imad-hafez/r1/","all"],[282,1,"عبدالعزيز التركي","مرتل","https://cdn.mp3quran.net/audio/abdulaziz-turki/r1/","all"],[8,1,"أحمد صابر","مرتل","https://cdn.mp3quran.net/audio/ahmad-saber/r1/","all"],[80,2,"عمر القزابري","مرتل","https://cdn.mp3quran.net/audio/omar-kazabri/r1/","all"],[81,1,"فارس عباد","مرتل","https://cdn.mp3quran.net/audio/fares-abbad/r1/","all"],[82,1,"فهد العتيبي","مرتل","https://cdn.mp3quran.net/audio/fahad-otaibi/r1/","50,56,69,72,73,74,75,76"],[83,1,"فهد الكندري","مرتل","https://cdn.mp3quran.net/audio/fahad-kandari/r1/","1,2,6,12,14,17,18,19,22,23,30,31,36,42,51,52,53,54,55,56,57,58,59,60,61,62,63,64,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[84,1,"فواز الكعبي","مرتل","https://cdn.mp3quran.net/audio/fawaz-kaabi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,21,22,23,25,26,27,28,29,30,33,35,36,39,40,41,49,54,55,56,57,58,59,62,63,66,67,73,78,87,109,112"],[85,1,"لافي العوني","مرتل","https://cdn.mp3quran.net/audio/lafi-oni/r1/","3,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,27,28,29,30,31,32,33,35,36,37,38,39,40,41,42,43,44,45,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[86,1,"ناصر القطامي","مرتل","https://cdn.mp3quran.net/audio/nasser-qatami/r1/","all"],[87,1,"نبيل الرفاعي","مرتل","https://cdn.mp3quran.net/audio/nabil-rifai/r1/","all"],[88,1,"نعمة الحسان","مرتل","https://cdn.mp3quran.net/audio/neama-hassan/r1/","all"],[89,1,"هاني الرفاعي","مرتل","https://cdn.mp3quran.net/audio/hani-rifai/r1/","all"],[9,1,"أحمد نعينع","مرتل","https://cdn.mp3quran.net/audio/ahmad-naina/r1/","all"],[90,1,"وليد الدليمي","مرتل","https://cdn.mp3quran.net/audio/waleed-dulaimi/r1/","1,8,11,12,17,19,31,37,39,41,45,48,49,50,51,52,53,54,63,70,75,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],[91,8,"وليد النائحي","مرتل","https://cdn.mp3quran.net/audio/waleed-naehi/r1/","all"],[92,1,"ياسر الدوسري","مرتل","https://cdn.mp3quran.net/audio/yasser-dosari/r1/","all"],[93,1,"ياسر القرشي","مرتل","https://cdn.mp3quran.net/audio/yasser-qurashi/r1/","all"],[94,1,"ياسر الفيلكاوي","مرتل","https://cdn.mp3quran.net/audio/yasser-faylakawi/r1/","1,2,3,4,5,6,7,8,9,10,11,12,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,39,41,44,56,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,113,114"],[95,9,"ياسر المزروعي","مرتل","https://cdn.mp3quran.net/audio/yasser-mazrouei/r1/","all"],[96,1,"يحيى حوا","مرتل","https://cdn.mp3quran.net/audio/yahya-hawwa/r1/","all"],[97,1,"يوسف الشويعي","مرتل","https://cdn.mp3quran.net/audio/yousef-shoaey/r1/","all"],[284,1,"عبدالله عبدل","مرتل","https://cdn.mp3quran.net/audio/abdullah-abdal/r1/","all"]];window.ALTS={"102":["https://download.quranicaudio.com/quran/maher_256/","1,2,3,4,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],"30":["https://download.quranicaudio.com/quran/sa3d_al-ghaamidi/complete/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],"74":["https://download.quranicaudio.com/quran/huthayfi/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],"53":["https://download.quranicaudio.com/quran/abdul_basit_murattal/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],"52":["https://download.quranicaudio.com/quran/abdulbaset_warsh/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"],"78":["https://download.quranicaudio.com/quran/imad_zuhair_hafez/","1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59,60,61,62,63,64,65,66,67,68,69,70,71,72,73,74,75,76,77,78,79,80,81,82,83,84,85,86,87,88,89,90,91,92,93,94,95,96,97,98,99,100,101,102,103,104,105,106,107,108,109,110,111,112,113,114"]};</script>
 <script>(function () {
   'use strict';
   var RIWAYAT = [
@@ -317,8 +332,10 @@ input{font:inherit}
     [11, 'البزي وقنبل'], [19, 'هشام عن ابن عامر'], [20, 'ابن جماز عن أبي جعفر']
   ];
   var AR = '٠١٢٣٤٥٦٧٨٩';
+  var CACHE = 'quran-audio-v1';
+
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
-  function pad(n) { return n < 10 ? '0' + n : '' + n; }
+  function pad2(n) { return n < 10 ? '00' + n : n < 100 ? '0' + n : '' + n; }
   function ayat(n) {
     if (n === 1) return 'آية واحدة';
     if (n === 2) return 'آيتان';
@@ -329,8 +346,9 @@ input{font:inherit}
     if (!isFinite(s) || s < 0) s = 0;
     s = Math.floor(s);
     var h = Math.floor(s / 3600), m = Math.floor((s % 3600) / 60), x = s % 60;
-    return ar(h ? h + ':' + pad(m) : m) + ':' + ar(pad(x));
+    return ar(h ? h + ':' + (m < 10 ? '0' + m : m) : m) + ':' + ar(x < 10 ? '0' + x : x);
   }
+  function mb(b) { return (b / 1048576).toFixed(b > 10485760 ? 0 : 1); }
   function norm(s) {
     return (s || '').replace(/[\u064B-\u0652\u0670\u0640]/g, '')
       .replace(/[أإآٱ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
@@ -345,14 +363,14 @@ input{font:inherit}
       try { var v = localStorage.getItem('quran.' + k); return v === null ? d : JSON.parse(v); }
       catch (e) { return d; }
     },
-    set: function (k, v) { try { localStorage.setItem('quran.' + k, JSON.stringify(v)); } catch (e) {} }
+    set: function (k, v) { try { localStorage.setItem('quran.' + k, JSON.stringify(v)); } catch (e) {} },
+    del: function (k) { try { localStorage.removeItem('quran.' + k); } catch (e) {} }
   };
 
   var S = {
     riwaya: store.get('riwaya', 1),
     moshaf: store.get('moshaf', null),
-    surah: null,
-    query: '',
+    surah: null, query: '', tab: 'all',
     last: store.get('last', null)
   };
   if (!RIW.some(function (r) { return r[0] === S.riwaya; })) S.riwaya = RIW[0][0];
@@ -363,12 +381,28 @@ input{font:inherit}
     var hit = p.filter(function (m) { return m[0] === S.moshaf; })[0];
     return hit || p[0];
   }
+  var byServer = {};
+  MOS.forEach(function (m) { byServer[m[4]] = m; });
+  if (typeof ALTS !== 'undefined') {
+    Object.keys(ALTS).forEach(function (id) {
+      var mm = mosById(id);
+      if (mm) byServer[ALTS[id][0]] = mm;
+    });
+  }
+  function mosById(id) {
+    for (var i = 0; i < MOS.length; i++) if (String(MOS[i][0]) === String(id)) return MOS[i];
+    return null;
+  }
   function avail(m, n) {
     if (!m) return false;
     return m[5] === 'all' || (',' + m[5] + ',').indexOf(',' + n + ',') > -1;
   }
-  function src(m, n) { return m[4] + pad2(n) + '.mp3'; }
-  function pad2(n) { return n < 10 ? '00' + n : n < 100 ? '0' + n : '' + n; }
+  function altFor(m, n) {
+    var a = (typeof ALTS !== 'undefined') && ALTS[m[0]];
+    if (!a) return null;
+    return (',' + a[1] + ',').indexOf(',' + n + ',') > -1 ? a[0] : null;
+  }
+  function urlFor(m, n) { return (altFor(m, n) || m[4]) + pad2(n) + '.mp3'; }
   function riwayaName(id) {
     var r = RIW.filter(function (x) { return x[0] === id; })[0];
     return r ? r[1] : '';
@@ -377,90 +411,247 @@ input{font:inherit}
   var $ = function (id) { return document.getElementById(id); };
   var audio = new Audio();
   audio.preload = 'none';
+  audio.setAttribute('playsinline', '');
+  audio.style.display = 'none';
+  document.addEventListener('DOMContentLoaded', function () { document.body.appendChild(audio); });
+  var blobUrl = null;
 
-  /* ---------- render: chips ---------- */
+  /* ---------- offline storage ---------- */
+  var stored = {};      // url -> true
+  var busy = {};        // url -> percent
+  var sizes = store.get('sizes', {});
+
+  function cacheOpen() {
+    if (!('caches' in window)) return Promise.reject(new Error('no caches'));
+    return caches.open(CACHE);
+  }
+  function loadStored() {
+    if (!('caches' in window)) return;
+    cacheOpen().then(function (c) { return c.keys(); }).then(function (keys) {
+      keys.forEach(function (r) { stored[r.url] = true; });
+      renderList(); updateStorage();
+    }).catch(function () {});
+  }
+  function allDownloads() {
+    var out = [];
+    Object.keys(stored).forEach(function (u) {
+      var n = parseInt(u.slice(-7, -4), 10);
+      var m = byServer[u.slice(0, -7)];
+      if (m && n >= 1 && n <= 114) out.push({ url: u, m: m, n: n, bytes: sizes[u] || 0 });
+    });
+    out.sort(function (a, b) { return a.n - b.n || (a.m[2] > b.m[2] ? 1 : -1); });
+    return out;
+  }
+  function dlCount() { return allDownloads().length; }
+  function dlBytes() { return allDownloads().reduce(function (t, d) { return t + d.bytes; }, 0); }
+  function download(n) {
+    var m = current(), url = urlFor(m, n);
+    if (stored[url] || busy[url] != null) return;
+    busy[url] = 0; paintRow(n);
+    var persist = (navigator.storage && navigator.storage.persist) ? navigator.storage.persist() : Promise.resolve();
+    Promise.resolve(persist).catch(function () {}).then(function () {
+      return fetch(url);
+    }).then(function (res) {
+      if (!res.ok) throw new Error('HTTP ' + res.status);
+      var total = +(res.headers.get('Content-Length') || 0), got = 0;
+      if (res.body && window.TransformStream) {
+        var ts = new window.TransformStream({
+          transform: function (chunk, ctrl) {
+            got += chunk.length;
+            if (total) { busy[url] = Math.round(got / total * 100); paintRow(n); }
+            ctrl.enqueue(chunk);
+          }
+        });
+        var out = new Response(res.body.pipeThrough(ts), { status: 200, headers: { 'Content-Type': 'audio/mpeg' } });
+        return cacheOpen().then(function (c) { return c.put(url, out); }).then(function () { return got || total; });
+      }
+      return cacheOpen().then(function (c) { return c.put(url, res.clone()); }).then(function () { return total; });
+    }).then(function (bytes) {
+      stored[url] = true; delete busy[url];
+      if (bytes) { sizes[url] = bytes; store.set('sizes', sizes); }
+      paintRow(n); updateStorage(); toast('السورة اتحفظت وتشتغل من غير نت');
+    }).catch(function (e) {
+      delete busy[url]; paintRow(n);
+      toast(e && e.name === 'QuotaExceededError' ? 'مساحة الموبايل مش كفاية للسورة دي' : 'مش قادر أنزّل السورة — جرّب تاني');
+    });
+  }
+  function removeDlFor(m, n) {
+    var url = urlFor(m, n);
+    cacheOpen().then(function (c) { return c.delete(url); }).then(function () {
+      delete stored[url]; delete sizes[url]; store.set('sizes', sizes);
+      paintRow(n); renderList(); updateStorage(); toast('اتحذفت من التحميل');
+    }).catch(function () { toast('مش قادر أحذفها'); });
+  }
+  function removeDl(n) { removeDlFor(current(), n); }
+  function updateStorage() {
+    var c = dlCount(), b = dlBytes();
+    var badge = $('dlBadge');
+    badge.hidden = c === 0;
+    badge.textContent = ar(c);
+    var el = $('storage');
+    el.hidden = c === 0;
+    if (c) el.textContent = ar(c) + ' سورة · ' + ar(mb(b)) + ' ميجا';
+    $('tabAll').setAttribute('aria-selected', String(S.tab === 'all'));
+    $('tabDl').setAttribute('aria-selected', String(S.tab === 'dl'));
+  }
+  function trashIcon() {
+    return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V5.5A1.5 1.5 0 0 1 11 4h2a1.5 1.5 0 0 1 1.5 1.5V7"/><path d="M6.5 7l.8 11.2A2 2 0 0 0 9.3 20h5.4a2 2 0 0 0 2-1.8L17.5 7"/><path d="M10.5 11v5M13.5 11v5"/></svg>';
+  }
+  function dlIcon(state) {
+    if (state === 'busy') return '<span class="spin"></span>';
+    if (state === 'done') return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6L9 17l-5-5"/></svg>';
+    return '<svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10.5L12 14.5l4-4"/><path d="M5.5 18.5h13"/></svg>';
+  }
+
+  /* ---------- render ---------- */
   function renderChips() {
     var box = $('chips');
     box.innerHTML = '';
     RIW.forEach(function (r) {
       var b = document.createElement('button');
-      b.className = 'chip';
-      b.type = 'button';
+      b.className = 'chip'; b.type = 'button';
       b.setAttribute('role', 'tab');
       b.setAttribute('aria-selected', String(r[0] === S.riwaya));
       b.textContent = r[1];
       b.onclick = function () {
-        S.riwaya = r[0]; S.moshaf = null; S.query = '';
-        $('q').value = '';
+        S.riwaya = r[0]; S.moshaf = null; S.query = ''; $('q').value = '';
         store.set('riwaya', S.riwaya); store.set('moshaf', null);
-        renderChips(); renderReciter(); renderList();
+        renderChips(); renderReciter(); renderList(); updateStorage();
       };
       box.appendChild(b);
     });
   }
-
-  /* ---------- render: reciter ---------- */
   function renderReciter() {
     var m = current();
     $('recName').textContent = m ? m[2] : '—';
     $('recSub').textContent = m ? (riwayaName(S.riwaya) + ' · ' + m[3]) : '';
   }
-
-  /* ---------- render: list ---------- */
+  function eqHtml() { return '<span class="eq on"><i></i><i></i><i></i></span>'; }
+  function dlRow(d) {
+    var playing = S.surah === d.n && current() && current()[0] === d.m[0] && !audio.paused;
+    var li = document.createElement('li');
+    li.className = 'row' + (playing ? ' playing' : '');
+    li.innerHTML =
+      '<button class="row-main" type="button" data-playdl="1" data-m="' + d.m[0] + '" data-n="' + d.n + '">' +
+        '<span class="num"><b>' + ar(d.n) + '</b></span>' +
+        '<span class="main"><span class="name">' + SUR[d.n - 1][0] + '</span>' +
+        '<span class="meta">' + d.m[2] + ' · ' + riwayaName(d.m[1]) + ' · ' + ar(mb(d.bytes)) + ' ميجا</span></span>' +
+        '<span class="eqwrap">' + (playing ? eqHtml() : '') + '</span>' +
+      '</button>' +
+      '<button class="row-dl on" type="button" data-del="' + d.n + '" data-m="' + d.m[0] + '" aria-label="حذف التحميل">' + trashIcon() + '</button>';
+    return li;
+  }
   function renderList() {
-    var m = current();
-    var q = norm(S.query);
     var ul = $('list');
     ul.innerHTML = '';
     var frag = document.createDocumentFragment();
     var count = 0;
+    if (S.tab === 'dl') {
+      allDownloads().forEach(function (d) { frag.appendChild(dlRow(d)); count++; });
+      ul.appendChild(frag);
+      $('count').textContent = ar(count) + ' سورة محمّلة';
+      $('empty').hidden = count !== 0;
+      $('empty').textContent = 'لسه مفيش سور محمّلة. دوس علامة التنزيل جنب اسم أي سورة عشان تحفظها وتسمعها من غير نت.';
+      updateStorage();
+      return;
+    }
+    var m = current();
+    var q = norm(S.query);
     SUR.forEach(function (s, i) {
       var n = i + 1;
       if (q && norm(s[0]).indexOf(q) === -1 && String(n) !== S.query.trim()) return;
-      count++;
       var ok = avail(m, n);
+      var url = urlFor(m, n);
+      count++;
+      var playing = S.surah === n && !audio.paused;
+      var st = stored[url] ? 'done' : (busy[url] != null ? 'busy' : '');
       var li = document.createElement('li');
-      var b = document.createElement('button');
-      b.type = 'button';
-      b.className = 'row' + (S.surah === n && !audio.paused ? ' playing' : '') + (ok ? '' : ' na');
-      b.disabled = !ok;
-      b.dataset.n = n;
-      b.innerHTML =
-        '<span class="num"><b>' + ar(n) + '</b></span>' +
-        '<span class="main"><span class="name">' + s[0] + '</span>' +
-        '<span class="meta">' + ayat(s[1]) + ' · ' + s[2] + '</span></span>' +
-        '<span class="act">' + (ok ? (S.surah === n && !audio.paused ? eq() : playIco()) : naIco()) + '</span>';
-      li.appendChild(b);
+      li.className = 'row' + (playing ? ' playing' : '') + (ok ? '' : ' na');
+      li.dataset.n = n;
+      li.innerHTML =
+        '<button class="row-main" type="button" data-play="' + n + '"' + (ok ? '' : ' disabled') + '>' +
+          '<span class="num"><b>' + ar(n) + '</b></span>' +
+          '<span class="main"><span class="name">' + s[0] + '</span>' +
+          '<span class="meta">' + ayat(s[1]) + ' · ' + s[2] + (st === 'done' ? ' · محمّلة' : '') + '</span></span>' +
+          '<span class="eqwrap">' + (playing ? eqHtml() : '') + '</span>' +
+        '</button>' +
+        (ok ? '<button class="row-dl' + (st ? ' on' : '') + '" type="button" data-dl="' + n + '" aria-label="' +
+          (st === 'done' ? 'حذف التحميل' : 'تحميل السورة') + '">' + dlIcon(st) +
+          (st === 'busy' && busy[url] ? '<span class="pc">' + ar(busy[url]) + '٪</span>' : '') + '</button>' : '');
       frag.appendChild(li);
     });
     ul.appendChild(frag);
     $('count').textContent = ar(count) + ' سورة';
     $('empty').hidden = count !== 0;
+    $('empty').textContent = 'مفيش سورة بالاسم ده.';
+    updateStorage();
   }
-  function eq() { return '<span class="eq on"><i></i><i></i><i></i></span>'; }
-  function playIco() { return '<svg viewBox="0 0 24 24" width="17" height="17" fill="currentColor"><path d="M8 5.5v13a1 1 0 0 0 1.53.85l10-6.5a1 1 0 0 0 0-1.7l-10-6.5A1 1 0 0 0 8 5.5z"/></svg>'; }
-  function naIco() { return '<svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="9"/><path d="M8 12h8"/></svg>'; }
+  function paintRow(n) {
+    if (S.tab !== 'all') { updateStorage(); return; }
+    var li = $('list').querySelector('li[data-n="' + n + '"]');
+    if (!li) { renderList(); return; }
+    var url = urlFor(current(), n);
+    var st = stored[url] ? 'done' : (busy[url] != null ? 'busy' : '');
+    var b = li.querySelector('.row-dl');
+    if (!b) return;
+    b.className = 'row-dl' + (st ? ' on' : '');
+    b.setAttribute('aria-label', st === 'done' ? 'حذف التحميل' : 'تحميل السورة');
+    b.innerHTML = dlIcon(st) + (st === 'busy' && busy[url] ? '<span class="pc">' + ar(busy[url]) + '٪</span>' : '');
+    var meta = li.querySelector('.meta');
+    if (meta) {
+      var n2 = +li.dataset.n;
+      meta.textContent = ayat(SUR[n2 - 1][1]) + ' · ' + SUR[n2 - 1][2] + (st === 'done' ? ' · محمّلة' : '');
+    }
+    paintPlayerDl();
+  }
+  function paintPlayerDl() {
+    var b = $('dlBtn');
+    if (!b || !S.surah) return;
+    var on = !!stored[urlFor(current(), S.surah)];
+    b.innerHTML = dlIcon(on ? 'done' : '');
+    b.setAttribute('aria-label', on ? 'حذف التحميل' : 'تحميل السورة');
+  }
 
   /* ---------- playback ---------- */
-  function play(n, at) {
+  function play(n, at, mos) {
+    if (mos) {
+      S.riwaya = mos[1]; S.moshaf = mos[0];
+      store.set('riwaya', S.riwaya); store.set('moshaf', S.moshaf);
+      renderChips(); renderReciter();
+    }
     var m = current();
     if (!avail(m, n)) return;
     S.surah = n;
-    audio.src = src(m, n);
-    var p = audio.play();
-    if (p && p.catch) p.catch(function () {});
+    var url = urlFor(m, n);
+    var go = function (src) {
+      audio.src = src;
+      var p = audio.play();
+      if (p && p.catch) p.catch(function () {});
+      if (at) {
+        audio.addEventListener('loadedmetadata', function once() {
+          audio.removeEventListener('loadedmetadata', once);
+          try { audio.currentTime = at; } catch (e) {}
+        });
+      }
+    };
     $('player').classList.add('show');
     document.body.classList.add('has-player');
     $('pName').textContent = SUR[n - 1][0];
     $('pSub').textContent = m[2] + ' · ' + riwayaName(S.riwaya);
-    if (at) {
-      audio.addEventListener('loadedmetadata', function once() {
-        audio.removeEventListener('loadedmetadata', once);
-        try { audio.currentTime = at; } catch (e) {}
-      });
+    if (stored[url] && 'caches' in window) {
+      caches.match(url).then(function (r) { return r ? r.blob() : null; }).then(function (b) {
+        if (b) {
+          var old = blobUrl;
+          blobUrl = URL.createObjectURL(b);
+          go(blobUrl);
+          if (old) setTimeout(function () { try { URL.revokeObjectURL(old); } catch (e) {} }, 3000);
+        } else { go(url); }
+      }).catch(function () { go(url); });
+    } else {
+      go(url);
     }
     setMediaSession(m, n);
-    renderList();
+    renderList(); paintPlayerDl();
     saveLast(n, 0);
   }
   function setMediaSession(m, n) {
@@ -474,8 +665,7 @@ input{font:inherit}
     } catch (e) {}
   }
   function nextAvail(dir) {
-    var m = current();
-    var n = S.surah || 0;
+    var m = current(), n = S.surah || 0;
     for (var i = 1; i <= 114; i++) {
       var c = n + dir * i;
       if (c < 1 || c > 114) return 0;
@@ -489,11 +679,8 @@ input{font:inherit}
     if (rec.time < 8 && !t) rec.time = 0;
     S.last = rec; store.set('last', rec);
   }
-
-  /* ---------- resume card ---------- */
   function renderResume() {
-    var card = $('resume');
-    var l = S.last;
+    var card = $('resume'), l = S.last;
     if (!l || !l.surah) { card.hidden = true; return; }
     var m = MOS.filter(function (x) { return x[0] === l.moshaf; })[0];
     if (!m) { card.hidden = true; return; }
@@ -510,10 +697,9 @@ input{font:inherit}
     play(l.surah, l.time > 8 ? l.time : 0);
   }
 
-  /* ---------- sheet ---------- */
+  /* ---------- reciter sheet ---------- */
   function openSheet() {
-    var m = current();
-    var list = $('sheetList');
+    var m = current(), list = $('sheetList');
     list.innerHTML = '';
     pool().forEach(function (x) {
       var li = document.createElement('li');
@@ -524,17 +710,15 @@ input{font:inherit}
         (x[0] === m[0] ? '<svg class="r-ok" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M20 6L9 17l-5-5"/></svg>' : '');
       b.onclick = function () {
         S.moshaf = x[0]; store.set('moshaf', x[0]);
-        renderReciter(); renderList(); closeSheet();
+        renderReciter(); renderList(); updateStorage(); closeSheet();
         if (S.surah && !audio.paused) play(S.surah, audio.currentTime);
         toast('تم اختيار ' + x[2]);
       };
-      li.appendChild(b);
-      list.appendChild(li);
+      li.appendChild(b); list.appendChild(li);
     });
     $('sheetTitle').textContent = riwayaName(S.riwaya);
     $('sheetSub').textContent = ar(pool().length) + ' قارئ متاح';
-    $('sheetQ').value = '';
-    filterSheet('');
+    $('sheetQ').value = ''; filterSheet('');
     $('backdrop').classList.add('show');
     $('sheet').classList.add('show');
     $('sheet').setAttribute('aria-hidden', 'false');
@@ -547,18 +731,16 @@ input{font:inherit}
   function filterSheet(q) {
     q = norm(q);
     Array.prototype.forEach.call($('sheetList').children, function (li) {
-      var t = norm(li.textContent);
-      li.style.display = (!q || t.indexOf(q) > -1) ? '' : 'none';
+      li.style.display = (!q || norm(li.textContent).indexOf(q) > -1) ? '' : 'none';
     });
   }
-
   var toastT;
   function toast(msg) {
     var el = $('toast');
     el.firstElementChild.textContent = msg;
     el.classList.add('show');
     clearTimeout(toastT);
-    toastT = setTimeout(function () { el.classList.remove('show'); }, 2600);
+    toastT = setTimeout(function () { el.classList.remove('show'); }, 2800);
   }
 
   /* ---------- audio events ---------- */
@@ -566,16 +748,15 @@ input{font:inherit}
     var d = audio.duration || 0, c = audio.currentTime || 0;
     $('cur').textContent = clock(c);
     $('dur').textContent = clock(d);
-    var p = d ? (c / d) * 100 : 0;
     $('seek').value = d ? (c / d) * 1000 : 0;
-    $('seek').style.setProperty('--p', p.toFixed(2) + '%');
+    $('seek').style.setProperty('--p', (d ? (c / d) * 100 : 0).toFixed(2) + '%');
     if (Math.floor(c) % 5 === 0) saveLast(S.surah, c);
   });
   audio.addEventListener('play', function () { $('playIco').innerHTML = pauseIco(); renderList(); });
   audio.addEventListener('pause', function () { $('playIco').innerHTML = playBig(); renderList(); saveLast(S.surah, audio.currentTime); });
   audio.addEventListener('ended', function () {
     var nx = nextAvail(1);
-    if (nx) play(nx, 0); else { $('playIco').innerHTML = playBig(); }
+    if (nx) play(nx, 0); else $('playIco').innerHTML = playBig();
   });
   audio.addEventListener('error', function () {
     toast('مش قادر أشغّل التلاوة، جرّب قارئ تاني');
@@ -586,20 +767,50 @@ input{font:inherit}
 
   /* ---------- wiring ---------- */
   $('list').addEventListener('click', function (e) {
-    var b = e.target.closest('.row');
-    if (!b || b.disabled) return;
-    var n = +b.dataset.n;
-    if (S.surah === n && !audio.paused) { audio.pause(); return; }
-    if (S.surah === n && audio.paused && audio.src) { audio.play(); $('player').classList.add('show'); document.body.classList.add('has-player'); return; }
-    play(n, 0);
+    var del = e.target.closest('[data-del]');
+    if (del) {
+      var mm = mosById(del.dataset.m);
+      var nn = +del.dataset.del;
+      if (mm) removeDlFor(mm, nn);
+      return;
+    }
+    var pd = e.target.closest('[data-playdl]');
+    if (pd) {
+      var m2 = mosById(pd.dataset.m), n2 = +pd.dataset.n;
+      if (!m2) return;
+      if (S.surah === n2 && current()[0] === m2[0] && !audio.paused) { audio.pause(); return; }
+      play(n2, 0, m2);
+      return;
+    }
+    var d = e.target.closest('[data-dl]');
+    if (d) {
+      var n = +d.dataset.dl;
+      if (stored[urlFor(current(), n)]) removeDl(n); else download(n);
+      return;
+    }
+    var p = e.target.closest('[data-play]');
+    if (!p || p.disabled) return;
+    var k = +p.dataset.play;
+    if (S.surah === k && !audio.paused) { audio.pause(); return; }
+    if (S.surah === k && audio.paused && audio.src) {
+      audio.play();
+      $('player').classList.add('show');
+      document.body.classList.add('has-player');
+      return;
+    }
+    play(k, 0);
   });
   $('q').addEventListener('input', function (e) { S.query = e.target.value; renderList(); });
+  function setTab(t) {
+    S.tab = t; renderList();
+    try { window.scrollTo({ top: 0, behavior: 'smooth' }); } catch (e) { window.scrollTo(0, 0); }
+  }
+  $('tabAll').addEventListener('click', function () { setTab('all'); });
+  $('tabDl').addEventListener('click', function () { setTab('dl'); });
   $('reciterBtn').addEventListener('click', openSheet);
   $('backdrop').addEventListener('click', closeSheet);
   $('sheetQ').addEventListener('input', function (e) { filterSheet(e.target.value); });
-  $('playBtn').addEventListener('click', function () {
-    if (audio.paused) audio.play(); else audio.pause();
-  });
+  $('playBtn').addEventListener('click', function () { if (audio.paused) audio.play(); else audio.pause(); });
   $('prevBtn').addEventListener('click', function () { var n = nextAvail(-1); if (n) play(n, 0); });
   $('nextBtn').addEventListener('click', function () { var n = nextAvail(1); if (n) play(n, 0); });
   $('seek').addEventListener('input', function (e) {
@@ -608,8 +819,7 @@ input{font:inherit}
   });
   $('dlBtn').addEventListener('click', function () {
     if (!S.surah) return;
-    window.open(src(current(), S.surah), '_blank');
-    toast('اتفتح في تاب جديد — من القائمة اختار تنزيل');
+    if (stored[urlFor(current(), S.surah)]) removeDl(S.surah); else download(S.surah);
   });
   $('closeBtn').addEventListener('click', function () {
     audio.pause(); audio.removeAttribute('src');
@@ -618,12 +828,8 @@ input{font:inherit}
     S.surah = null; renderList();
   });
   $('resumeGo').addEventListener('click', resumePlay);
-  $('resumeX').addEventListener('click', function () {
-    $('resume').hidden = true; S.last = null; store.set('last', null);
-  });
-  document.addEventListener('keydown', function (e) {
-    if (e.key === 'Escape') closeSheet();
-  });
+  $('resumeX').addEventListener('click', function () { $('resume').hidden = true; S.last = null; store.set('last', null); });
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
   /* ---------- install ---------- */
   var deferred = null;
@@ -641,16 +847,17 @@ input{font:inherit}
     if (!deferred) return;
     deferred.prompt();
     deferred.userChoice.then(function (c) {
-      if (c && c.outcome === 'accepted') { $('installBtn').hidden = true; }
+      if (c && c.outcome === 'accepted') $('installBtn').hidden = true;
       deferred = null;
     }).catch(function () { deferred = null; });
   });
 
   /* ---------- boot ---------- */
   if (!S.moshaf) { var c0 = current(); if (c0) S.moshaf = c0[0]; }
-  renderChips(); renderReciter(); renderList(); renderResume();
+  renderChips(); renderReciter(); renderList(); renderResume(); updateStorage();
   $('playIco').innerHTML = playBig();
   $('total').textContent = ar(SUR.length) + ' سورة · ' + ar(RIW.length) + ' رواية · ' + ar(MOS.length) + ' تسجيل';
+  loadStored();
 })();
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') { addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
