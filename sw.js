@@ -23,6 +23,7 @@ self.addEventListener('fetch', (e) => {
   if (req.method !== 'GET') return;
   const url = new URL(req.url);
   if (url.origin !== location.origin) return; // audio and anything external: never cached
+  if (url.pathname.slice(-12) === 'version.json') { e.respondWith(fetch(req)); return; } // always fresh
   if (req.mode === 'navigate') {
     e.respondWith(
       fetch(req).then((r) => {

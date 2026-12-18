@@ -52,6 +52,19 @@ input{font:inherit}
   box-shadow:0 2px 8px rgba(14,59,44,.22);flex:0 0 auto}
 .install:active{transform:scale(.97)}
 
+/* update banner */
+.update{display:flex;align-items:center;gap:10px;margin-top:14px;background:linear-gradient(180deg,#12452f,#0e3b2c);
+  color:#f3efe1;border-radius:14px;padding:10px 12px;box-shadow:0 4px 16px rgba(14,59,44,.18)}
+.update .u-ico{flex:0 0 30px;width:30px;height:30px;border-radius:9px;background:rgba(233,217,168,.16);
+  display:grid;place-items:center;color:#e9d9a8}
+.update .u-txt{flex:1;min-width:0;display:block}
+.update .u-txt b{display:block;font-size:13px;font-weight:600}
+.update .u-txt span{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;
+  font-size:11.5px;color:#c9d6cd;margin-top:2px;line-height:1.5}
+.update .u-btn{flex:0 0 auto;background:#e9d9a8;color:#12372a;border-radius:9px;padding:7px 13px;
+  font-size:12.5px;font-weight:700;text-decoration:none}
+.update .u-x{flex:0 0 auto;background:none;border:0;color:#9fb2a8;padding:4px;line-height:0}
+
 /* picker */
 .wrap{max-width:760px;margin:0 auto;padding:0 16px}
 .picker{padding-top:14px}
@@ -217,6 +230,20 @@ input{font:inherit}
 </header>
 
 <main class="wrap">
+  <section class="update" id="update" hidden>
+    <span class="u-ico" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M12 4v10"/><path d="M8 10.5L12 14.5l4-4"/><path d="M5.5 18.5h13"/></svg>
+    </span>
+    <span class="u-txt">
+      <b id="upTitle">فيه تحديث جديد</b>
+      <span id="upNote"></span>
+    </span>
+    <a class="u-btn" id="upBtn" href="#" target="_blank" rel="noopener">تحميل</a>
+    <button class="u-x" id="upX" type="button" aria-label="إخفاء">
+      <svg viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>
+    </button>
+  </section>
+
   <section class="picker">
     <button class="reciter" id="reciterBtn" type="button" aria-haspopup="dialog">
       <span class="avatar" aria-hidden="true">
@@ -266,7 +293,7 @@ input{font:inherit}
   <p class="empty" id="empty" hidden>مفيش سورة بالاسم ده.</p>
 
   <p class="foot" style="margin:26px 0 6px;font-size:11.5px;color:#93a19a;line-height:1.9;text-align:center">
-    <span id="total"></span><br>
+    <span id="total"></span> · <span id="ver"></span><br>
     التلاوات من <a href="https://mp3quran.net" target="_blank" rel="noopener" style="color:#b28e42">mp3quran.net</a> · عدد الآيات من مصحف المدينة
   </p>
 </main>
@@ -332,6 +359,7 @@ input{font:inherit}
     [11, 'البزي وقنبل'], [19, 'هشام عن ابن عامر'], [20, 'ابن جماز عن أبي جعفر']
   ];
   var AR = '٠١٢٣٤٥٦٧٨٩';
+  var VERSION = '1.2.0';
   var CACHE = 'quran-audio-v1';
 
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
@@ -831,6 +859,46 @@ input{font:inherit}
   $('resumeX').addEventListener('click', function () { $('resume').hidden = true; S.last = null; store.set('last', null); });
   document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeSheet(); });
 
+  /* ---------- update check ---------- */
+  function verParts(v) { return String(v || '0').split('.').map(function (x) { return parseInt(x, 10) || 0; }); }
+  function verCmp(a, b) {
+    var A = verParts(a), B = verParts(b);
+    for (var i = 0; i < 3; i++) {
+      var x = A[i] || 0, y = B[i] || 0;
+      if (x > y) return 1;
+      if (x < y) return -1;
+    }
+    return 0;
+  }
+  function checkUpdate() {
+    if (location.protocol === 'file:' || !window.fetch) return;
+    var ctl = window.AbortController ? new window.AbortController() : null;
+    var to = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} }, 7000);
+    var opts = { cache: 'no-store' };
+    if (ctl) opts.signal = ctl.signal;
+    fetch('version.json', opts).then(function (r) {
+      return r.ok ? r.json() : null;
+    }).then(function (j) {
+      clearTimeout(to);
+      if (!j || !j.version) return;
+      if (verCmp(j.version, VERSION) <= 0) return;
+      if (store.get('seen', '') === j.version) return;
+      showUpdate(j);
+    }).catch(function () { clearTimeout(to); });
+  }
+  function showUpdate(j) {
+    $('upTitle').textContent = 'فيه تحديث جديد · ' + ar(j.version);
+    $('upNote').textContent = j.changelog || 'نسخة أحدث من التطبيق.';
+    var a = $('upBtn');
+    a.href = j.apk_url || j.web_url || '#';
+    if (j.apk_url) a.setAttribute('download', '');
+    $('update').hidden = false;
+    $('upX').onclick = function () {
+      $('update').hidden = true;
+      store.set('seen', j.version);
+    };
+  }
+
   /* ---------- install ---------- */
   var deferred = null;
   function standalone() {
@@ -857,7 +925,9 @@ input{font:inherit}
   renderChips(); renderReciter(); renderList(); renderResume(); updateStorage();
   $('playIco').innerHTML = playBig();
   $('total').textContent = ar(SUR.length) + ' سورة · ' + ar(RIW.length) + ' رواية · ' + ar(MOS.length) + ' تسجيل';
+  $('ver').textContent = 'الإصدار ' + ar(VERSION);
   loadStored();
+  checkUpdate();
 })();
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') { addEventListener('load', function () { navigator.serviceWorker.register('sw.js').catch(function () {}); }); }</script>
