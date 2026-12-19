@@ -353,6 +353,7 @@ body.reading .rd-body{padding-bottom:150px}
   border-radius:8px;color:var(--ink);padding:0}
 .rd-nav button:disabled{opacity:.3}
 .rd-nav span{font-size:11.5px;color:var(--muted);white-space:nowrap}
+.rd-nav span:empty{display:none}
 .mp-stage{flex:1;position:relative;overflow:hidden;perspective:1600px;touch-action:pan-y;background:var(--bg)}
 .mp{position:absolute;top:10px;bottom:12px;left:0;right:0;width:calc(100% - 20px);max-width:620px;margin:0 auto;
   background:var(--card);border:1px solid var(--line);border-radius:14px;box-shadow:var(--shadow);
@@ -362,23 +363,26 @@ body.reading .rd-body{padding-bottom:150px}
   font-size:11.5px;color:var(--gold);border-bottom:1px solid var(--line);padding:0 2px 5px;margin-bottom:7px}
 .mp-top .mp-sura{font-weight:700;color:var(--ink);font-size:13px}
 .mp-txt{flex:1;overflow:hidden;font-family:'Noto Naskh Arabic',serif;color:var(--ink);text-align:justify;
-  text-align-last:right;padding:0 2px}
+  text-align-last:right;padding:7px 2px 0}
 .mp-txt.center{display:flex;flex-direction:column;justify-content:center}
 .mp-p{margin:0 0 .5em;text-align:justify}
 .mp-p:last-child{margin-bottom:0}
 .mp-h{text-align:center;margin:.55em 0 .45em;padding:2px 0;border-top:1px solid var(--gold-soft);
   border-bottom:1px solid var(--gold-soft);font-family:'Noto Naskh Arabic',serif;font-size:.82em;color:var(--gold);font-weight:700}
 .mp-bism{text-align:center;color:var(--gold);font-size:.95em;margin:.1em 0 .35em}
-.mp-foot{display:flex;justify-content:center;padding-top:5px}
+.mp-foot{display:flex;justify-content:center;padding:7px 0 1px}
 .mp-num{display:grid;place-items:center;width:24px;height:24px;border:1px solid var(--gold);border-radius:5px;transform:rotate(45deg)}
 .mp-num i{transform:rotate(-45deg);font-style:normal;font-size:9.5px;color:var(--gold);
   font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600}
 .mp .ay{cursor:pointer;border-radius:4px}
 .mp .ay.on{background:var(--gold-soft);box-shadow:0 0 0 3px var(--gold-soft)}
-.mp .ay-n{display:inline-block;width:16px;height:16px;border:1px solid var(--gold);border-radius:3px;transform:rotate(45deg);
-  margin:0 .18em 0 .3em;vertical-align:middle;position:relative;top:-1px}
-.mp .ay-n b{display:block;transform:rotate(-45deg);font-size:7px;line-height:14px;text-align:center;color:var(--gold);
-  font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600}
+.mp .ay-n{display:inline-flex;align-items:center;justify-content:center;width:.98em;height:.98em;
+  border:1px solid var(--gold);border-radius:.15em;transform:rotate(45deg);
+  margin:0 .3em 0 .4em;vertical-align:-.27em;position:relative}
+.mp .ay-n b{display:block;transform:rotate(-45deg);font-size:.5em;line-height:1;color:var(--gold);
+  font-family:'IBM Plex Sans Arabic',sans-serif;font-weight:600;letter-spacing:0}
+.mp-shade{position:absolute;inset:0;border-radius:14px;pointer-events:none;opacity:0;z-index:3;
+  background:linear-gradient(to left, rgba(8,14,11,0) 34%, rgba(8,14,11,.42) 100%)}
 .mp-act{position:absolute;left:50%;transform:translateX(-50%);bottom:calc(18px + env(safe-area-inset-bottom));z-index:8;
   display:flex;gap:6px;background:var(--card);border:1px solid var(--line);border-radius:999px;padding:4px;box-shadow:var(--shadow)}
 .mp-act button{background:none;border:0;color:var(--ink);font-size:12px;font-weight:600;padding:6px 14px;border-radius:999px;font-family:inherit}
@@ -586,7 +590,7 @@ body.reading .rd-body{padding-bottom:150px}
     [11, 'البزي وقنبل'], [19, 'هشام عن ابن عامر'], [20, 'ابن جماز عن أبي جعفر']
   ];
   var AR = '٠١٢٣٤٥٦٧٨٩';
-  var VERSION = '1.8.1';
+  var VERSION = '1.8.2';
   var APP_VER = '1.5';
   var APP_CODE = 6;
   var CACHE = 'quran-audio-v1';   // never versioned: downloads must survive shell upgrades
@@ -1587,7 +1591,7 @@ body.reading .rd-body{padding-bottom:150px}
         '<span class="ay-n"><b>' + ar(a) + '</b></span></span> ';
     }
     if (open) html += '</p>';
-    html += '</div></div><div class="mp-foot"><span class="mp-num"><i>' + ar(p) + '</i></span></div>';
+    html += '</div></div><div class="mp-shade"></div><div class="mp-foot"><span class="mp-num"><i>' + ar(p) + '</i></span></div>';
     return html;
   }
   function fitPage(art) {
@@ -1650,9 +1654,9 @@ body.reading .rd-body{padding-bottom:150px}
     if (!d) return;
     var p = MP.p, first = SA[d.start[p - 1]];
     RD.n = first[0];
-    $('rdName').textContent = SUR[first[0] - 1][0];
-    $('rdSub').textContent = 'الجزء ' + ar(juzOfPage(p)) + ' · صفحة ' + ar(p) + ' من ' + ar(d.np);
-    $('rdPage').textContent = 'صفحة ' + ar(p) + ' من ' + ar(d.np);
+    $('rdName').textContent = 'المصحف';
+    $('rdSub').textContent = 'صفحة ' + ar(p) + ' من ' + ar(d.np);
+    $('rdPage').textContent = '';
     $('rdPrev').disabled = p <= 1;
     $('rdNext').disabled = p >= d.np;
     $('rdProg').style.width = (p / d.np * 100).toFixed(1) + '%';
@@ -1691,25 +1695,37 @@ body.reading .rd-body{padding-bottom:150px}
     stage.appendChild(nu);
     fitPage(nu);
     var fwd = dir > 0;
-    nu.style.transition = 'none';
-    nu.style.transform = fwd ? 'translateX(-7%) rotateY(-11deg)' : 'translateX(7%) rotateY(11deg)';
-    nu.style.opacity = '0.55';
-    old.style.transition = 'none';
-    old.style.transform = 'none';
-    old.style.opacity = '1';
-    old.style.transformOrigin = fwd ? '100% 50%' : '0% 50%';
-    void stage.offsetHeight;
-    var ease = 'transform ' + D + 'ms cubic-bezier(.22,.72,.24,1), opacity ' + D + 'ms linear';
-    nu.style.transition = ease;
-    nu.style.transform = 'none';
-    nu.style.opacity = '1';
-    old.style.transition = ease;
-    old.style.transform = fwd ? 'translateX(46%) rotateY(38deg)' : 'translateX(-46%) rotateY(-38deg)';
-    old.style.opacity = '0';
+    var ease = 'transform ' + D + 'ms cubic-bezier(.36,.06,.24,1)';
+    var shade = old.querySelector('.mp-shade'), shade2 = nu.querySelector('.mp-shade');
+    if (fwd) {
+      /* forward: the page you are on turns away around the binding edge and the
+         next page is simply there underneath. No fade, no slide. */
+      old.style.transition = 'none';
+      old.style.transform = 'none';
+      old.style.transformOrigin = '100% 50%';
+      nu.style.transition = 'none';
+      nu.style.transform = 'none';
+      if (shade2) shade2.style.opacity = '0';
+      void stage.offsetHeight;
+      old.style.transition = ease;
+      old.style.transform = 'rotateY(74deg) translateX(1%)';
+      if (shade) { shade.style.transition = 'opacity ' + D + 'ms linear'; shade.style.opacity = '0.55'; }
+    } else {
+      /* backward: the previous page swings back in over the current one */
+      nu.style.transition = 'none';
+      nu.style.transformOrigin = '100% 50%';
+      nu.style.transform = 'rotateY(-74deg)';
+      if (shade2) shade2.style.opacity = '0.55';
+      void stage.offsetHeight;
+      nu.style.transition = ease;
+      nu.style.transform = 'rotateY(0deg)';
+      if (shade2) { shade2.style.transition = 'opacity ' + D + 'ms linear'; shade2.style.opacity = '0'; }
+    }
     MP.p = p; mpChrome(); mpSave(); mpHide();
     setTimeout(function () {
       if (old.parentNode) old.parentNode.removeChild(old);
-      nu.style.transition = ''; nu.style.transform = ''; nu.style.opacity = '';
+      nu.style.transition = ''; nu.style.transform = ''; nu.style.transformOrigin = '';
+      if (shade2) { shade2.style.transition = ''; shade2.style.opacity = ''; }
       MP.busy = false;
     }, D + 30);
   }
@@ -1803,6 +1819,7 @@ body.reading .rd-body{padding-bottom:150px}
       if (rb) rb.onclick = function () { TXT = null; TXT_BUSY = false; paintReader(); };
       return;
     }
+    $('rdName').textContent = SUR[n - 1][0];
     $('rdSub').textContent = ayat(TXT.counts[n - 1]) + ' · ' + SUR[n - 1][2] +
       (ayahDir(current()) ? '' : ' · التشغيل من آية متاح لحفص');
     var start = 0;
@@ -2309,8 +2326,7 @@ body.reading .rd-body{padding-bottom:150px}
     var d = Math.max(-130, Math.min(130, dx));
     cur.style.transition = 'none';
     cur.style.transformOrigin = d > 0 ? '100% 50%' : '0% 50%';
-    cur.style.transform = 'translateX(' + (d * 0.85).toFixed(1) + 'px) rotateY(' + (d * 0.05).toFixed(1) + 'deg)';
-    cur.style.opacity = String(1 - Math.min(0.4, Math.abs(d) / 340));
+    cur.style.transform = 'translateX(' + (d * 0.55).toFixed(1) + 'px) rotateY(' + (d * 0.055).toFixed(1) + 'deg)';
   });
   function swEnd(e) {
     if (!sw.on || (e && e.pointerId !== sw.id)) return;
@@ -2320,10 +2336,9 @@ body.reading .rd-body{padding-bottom:150px}
     var turn = Math.abs(dx) > 46;
     if (cur && !turn) {
       var ms = REDUCED ? 0 : 190;
-      cur.style.transition = 'transform ' + ms + 'ms ease, opacity ' + ms + 'ms ease';
+      cur.style.transition = 'transform ' + ms + 'ms cubic-bezier(.36,.06,.24,1)';
       cur.style.transform = 'none';
-      cur.style.opacity = '1';
-      (function (el) { setTimeout(function () { el.style.transition = ''; el.style.transform = ''; el.style.opacity = ''; el.style.transformOrigin = ''; }, ms + 20); })(cur);
+      (function (el) { setTimeout(function () { el.style.transition = ''; el.style.transform = ''; el.style.transformOrigin = ''; }, ms + 20); })(cur);
     }
     if (turn) mpGo(MP.p + (dx > 0 ? 1 : -1), dx > 0 ? 1 : -1);
     setTimeout(function () { swMoved = false; }, 80);
