@@ -335,6 +335,10 @@ input{font:inherit}
 body.reading .rd-body{padding-bottom:150px}
 .dl-group{display:flex;align-items:center;gap:8px;padding:14px 4px 6px;color:var(--muted);font-size:11.5px}
 .dl-group::after{content:"";flex:1;height:1px;background:var(--line)}
+
+.foot .chk{display:inline-block;margin:6px 0 2px;background:none;border:1px solid var(--line);border-radius:8px;
+  color:var(--gold);font-size:11px;padding:4px 10px;font-family:inherit}
+.foot .chk:disabled{opacity:.6}
 </style>
 </head>
 <body>
@@ -414,7 +418,8 @@ body.reading .rd-body{padding-bottom:150px}
   <p class="dlnote" id="dlNote" hidden></p>
 
   <p class="foot">
-    <span id="total"></span> · <a id="ver" href="https://github.com/midoeldabb3/quran/releases" target="_blank" rel="noopener"></a><br>
+    <span id="total"></span> · <a id="ver" href="https://github.com/midoeldabb3/quran/releases" target="_blank" rel="noopener"></a>
+    <button class="chk" id="chkBtn" type="button">تحقق من التحديث</button><br>
     التلاوات من <a href="https://mp3quran.net" target="_blank" rel="noopener">mp3quran.net</a> · عدد الآيات من مصحف المدينة<br>
     <span class="sadaqa">صدقة جارية</span>
   </p>
@@ -529,7 +534,7 @@ body.reading .rd-body{padding-bottom:150px}
     [11, 'البزي وقنبل'], [19, 'هشام عن ابن عامر'], [20, 'ابن جماز عن أبي جعفر']
   ];
   var AR = '٠١٢٣٤٥٦٧٨٩';
-  var VERSION = '1.7.0';
+  var VERSION = '1.7.1';
   var CACHE = 'quran-audio-v1';   // never versioned: downloads must survive shell upgrades
 
   function ar(n) { return String(n).replace(/[0-9]/g, function (d) { return AR[+d]; }); }
@@ -1817,21 +1822,37 @@ body.reading .rd-body{padding-bottom:150px}
     }
     return 0;
   }
-  function checkUpdate() {
-    if (location.protocol === 'file:' || !window.fetch) return;
+  var UPDATE_URL = 'https://midoeldabb3.github.io/quran/version.json';
+  function chkReset() {
+    var b = $('chkBtn');
+    if (b) { b.disabled = false; b.textContent = 'تحقق من التحديث'; }
+  }
+  function checkUpdate(manual) {
+    if (!window.fetch) { if (manual) { toast('المتصفح ده مش بيدعم التحقق من التحديث'); chkReset(); } return; }
     var ctl = window.AbortController ? new window.AbortController() : null;
-    var to = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} }, 7000);
+    var to = setTimeout(function () { if (ctl) try { ctl.abort(); } catch (e) {} }, manual ? 12000 : 7000);
     var opts = { cache: 'no-store' };
     if (ctl) opts.signal = ctl.signal;
-    fetch('version.json', opts).then(function (r) {
+    fetch(UPDATE_URL, opts).then(function (r) {
       return r.ok ? r.json() : null;
     }).then(function (j) {
       clearTimeout(to);
-      if (!j || !j.version) return;
-      if (verCmp(j.version, VERSION) <= 0) return;
-      if (store.get('seen', '') === j.version) return;
+      if (!j || !j.version) {
+        if (manual) { toast('مش قادر أتأكد من التحديث، جرّب تاني'); chkReset(); }
+        return;
+      }
+      if (verCmp(j.version, VERSION) <= 0) {
+        if (manual) { toast('إنت على أحدث إصدار (' + ar(VERSION) + ')'); chkReset(); }
+        return;
+      }
+      if (!manual && store.get('seen', '') === j.version) return;
+      if (manual) store.set('seen', '');
       showUpdate(j);
-    }).catch(function () { clearTimeout(to); });
+      if (manual) chkReset();
+    }).catch(function () {
+      clearTimeout(to);
+      if (manual) { toast('مش قادر أتأكد من التحديث — اتأكد من النت وجرّب تاني'); chkReset(); }
+    });
   }
   function updateLines(txt) {
     var parts = String(txt || '').replace(/[.\s]+$/, '').split(/\s*[،·]\s*/).filter(Boolean);
@@ -1969,7 +1990,12 @@ body.reading .rd-body{padding-bottom:150px}
   applyTheme(S.theme, true);
   paintRepeat(); paintSleep(); paintFavBtn();
   loadStored();
-  checkUpdate();
+  checkUpdate(false);
+  $('chkBtn').addEventListener('click', function () {
+    if (this.disabled) return;
+    this.disabled = true; this.textContent = 'بنتحقق…';
+    checkUpdate(true);
+  });
 })();
 </script>
 <script>if ('serviceWorker' in navigator && location.protocol === 'https:') { addEventListener('load', function () { navigator.serviceWorker.register('sw.js').then(function (r) { try { r.update(); } catch (e) {} }).catch(function () {}); }); }</script>
