@@ -1,5 +1,5 @@
 // shell cache only: downloads live in their own cache (quran-audio-v1) and must never be deleted here
-const CACHE = 'quran-shell-v8';
+const CACHE = 'quran-shell-v9';
 // Only small files are precached. The page, stylesheet and fonts are already
 // fetched by the page itself; precaching them here downloaded everything twice
 // on a cold open. They are cached at runtime on first use instead.
@@ -40,8 +40,11 @@ self.addEventListener('fetch', (e) => {
     return;
   }
   if (req.mode === 'navigate') {
+    // GitHub Pages serves index.html with max-age=600, so a plain fetch can hand
+    // back the previous build for ten minutes after a deploy. Navigations must
+    // bypass the HTTP cache; the worker's own cache is only the offline fallback.
     e.respondWith(
-      fetch(req).then((r) => {
+      fetch(req, { cache: 'no-store' }).then((r) => {
         if (r && r.ok) { const copy = r.clone(); caches.open(CACHE).then((c) => c.put('./index.html', copy)).catch(() => {}); }
         return r;
       }).catch(() => caches.match('./index.html').then((m) => m || caches.match('./')))
