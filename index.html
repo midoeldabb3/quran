@@ -586,7 +586,7 @@ body.reading .rd-body{padding-bottom:150px}
     [11, 'البزي وقنبل'], [19, 'هشام عن ابن عامر'], [20, 'ابن جماز عن أبي جعفر']
   ];
   var AR = '٠١٢٣٤٥٦٧٨٩';
-  var VERSION = '1.8.0';
+  var VERSION = '1.8.1';
   var APP_VER = '1.5';
   var APP_CODE = 6;
   var CACHE = 'quran-audio-v1';   // never versioned: downloads must survive shell upgrades
@@ -1599,7 +1599,7 @@ body.reading .rd-body{padding-bottom:150px}
     var avail = box.getBoundingClientRect().height;
     if (!avail) return 1;
     function over() { return inner.getBoundingClientRect().height > avail + 0.2 || box.scrollHeight > box.clientHeight + 0.5; }
-    var lo = 11, hi = 34, best = 11, i, mid, sz, guard;
+    var lo = 11, hi = 48, best = 11, i, mid, sz, guard;
     box.style.fontSize = hi + 'px';
     if (!over()) best = hi;
     else {
@@ -1613,8 +1613,22 @@ body.reading .rd-body{padding-bottom:150px}
     box.style.fontSize = sz.toFixed(1) + 'px';
     guard = 0;
     while (over() && sz > 10 && guard++ < 30) { sz -= 0.3; box.style.fontSize = sz.toFixed(1) + 'px'; }
+    /* a printed page fills its frame: spend the leftover height on leading. Leading
+       does not change where the lines break, only how far apart they sit, so the
+       page fills without pushing the type size into something absurd. */
+    var lo2 = 1.2, hi2 = 3.8, k, mid2;
+    box.style.lineHeight = hi2.toFixed(3);
+    if (!over()) { /* even the widest leading still fits */ }
+    else {
+      for (k = 0; k < 10; k++) {
+        mid2 = (lo2 + hi2) / 2;
+        box.style.lineHeight = mid2.toFixed(3);
+        if (over()) hi2 = mid2; else lo2 = mid2;
+      }
+      box.style.lineHeight = lo2.toFixed(3);
+    }
     var fill = inner.getBoundingClientRect().height / avail;
-    if (fill < 0.55) {
+    if (fill < 0.8) {
       box.classList.add('center');
       guard = 0;
       while (over() && sz > 10 && guard++ < 30) { sz -= 0.3; box.style.fontSize = sz.toFixed(1) + 'px'; }
@@ -1766,6 +1780,14 @@ body.reading .rd-body{padding-bottom:150px}
     document.body.classList.remove('reading');
     renderList();
   }
+  function scrollToAyah(a) {
+    var box = $('rdBody'), el = $('ay' + a);
+    if (!el) { box.scrollTop = 0; return; }
+    var prev = el.previousElementSibling;
+    if (prev && prev.classList && prev.classList.contains('rd-bism')) el = prev;
+    var top = el.getBoundingClientRect().top - box.getBoundingClientRect().top + box.scrollTop;
+    box.scrollTop = Math.max(0, top - 10);
+  }
   function paintReader(focusA) {
     var box = $('rdBody'), n = RD.n;
     if (!n) return;
@@ -1781,6 +1803,8 @@ body.reading .rd-body{padding-bottom:150px}
       if (rb) rb.onclick = function () { TXT = null; TXT_BUSY = false; paintReader(); };
       return;
     }
+    $('rdSub').textContent = ayat(TXT.counts[n - 1]) + ' · ' + SUR[n - 1][2] +
+      (ayahDir(current()) ? '' : ' · التشغيل من آية متاح لحفص');
     var start = 0;
     for (var i = 0; i < n - 1; i++) start += TXT.counts[i];
     var cnt = TXT.counts[n - 1], html = '';
@@ -1795,9 +1819,9 @@ body.reading .rd-body{padding-bottom:150px}
     }
     box.innerHTML = html;
     var mk = readMark();
-    if (focusA) { var fe = $('ay' + focusA); if (fe) box.scrollTop = Math.max(0, fe.offsetTop - 40); else box.scrollTop = 0; }
+    if (focusA) scrollToAyah(focusA);
     else if (mk.n === n && mk.m !== 'page' && mk.y && mk.ts === tsize()) { box.scrollTop = mk.y; }
-    else if (mk.n === n && mk.a) { var el = $('ay' + mk.a); if (el) box.scrollTop = Math.max(0, el.offsetTop - 40); }
+    else if (mk.n === n && mk.a) scrollToAyah(mk.a);
     else box.scrollTop = 0;
     updateProg();
     if (ayahMode && ayahMode.s === n) markAyah(n, ayahMode.a);
