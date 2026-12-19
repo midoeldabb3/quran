@@ -1,7 +1,7 @@
 {
-  "version": "1.6.0",
+  "version": "1.7.0",
   "released": "2026-12-19",
-  "changelog": "بحث في نص الآيات، وإلغاء التنزيل وإعادة المحاولة، وشاشة تنزيلات كاملة، واستكمال التلاوة لو النت قطع.",
+  "changelog": "وضع القراءة مع تشغيل من أي آية لحفص، وعلامة «كمّل من هنا»، وحجم خط، ومشاركة آية. التحميلات والمفضلة بتفضل بعد التحديث، والاستهلاك قل.",
   "apk_url": "https://github.com/midoeldabb3/quran/releases/latest/download/quran.apk",
   "web_url": "https://midoeldabb3.github.io/quran/"
 }
